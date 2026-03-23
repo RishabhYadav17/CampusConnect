@@ -114,7 +114,7 @@ export default function Register() {
     email: "",
     phone: "",
     password: "",
-    role: "user",
+    role: "",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);

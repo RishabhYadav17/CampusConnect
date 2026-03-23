@@ -76,7 +76,8 @@ const INIT = {
   venue: { name: "", address: "", city: "", state: "" },
   startDate: "",
   endDate: "",
-  deadline: "",
+  registrationDeadline: "",
+  maxParticipants: "",
   fee: "",
   eligibility: "",
   rules: "",
@@ -911,7 +912,7 @@ function S2({ form, set }) {
    STEP 3 — VENUE & DATES
 ───────────────────────────────────── */
 function S3({ form, set }) {
-  const showTL = form.deadline && form.startDate && form.endDate;
+  const showTL = form.registrationDeadline && form.startDate && form.endDate;
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <Card
@@ -1008,8 +1009,8 @@ function S3({ form, set }) {
               required
               type="datetime-local"
               hint="Last date & time for participants to register"
-              value={form.deadline}
-              onChange={(e) => set((p) => ({ ...p, deadline: e.target.value }))}
+              value={form.registrationDeadline}
+              onChange={(e) => set((p) => ({ ...p, registrationDeadline: e.target.value }))}
             />
           </div>
 
@@ -1039,7 +1040,7 @@ function S3({ form, set }) {
                 {[
                   {
                     label: "Registration\nCloses",
-                    date: form.deadline,
+                    date: form.registrationDeadline,
                     color: "#f59e0b",
                     bg: "#fffbeb",
                   },
@@ -1382,6 +1383,25 @@ function S4({ form, set, isFree = false }) {
           </div>
         </Card>
       )}
+      <Card
+  gradient="linear-gradient(135deg,#eef2ff,#e0e7ff)"
+  icon="👥"
+  title="Participant Limit"
+  subtitle="Control how many people can register"
+>
+  <div style={{ maxWidth: 380 }}>
+    <Input
+      label="Maximum Participants"
+      required
+      type="number"
+      placeholder="e.g. 50"
+      value={form.maxParticipants}
+      onChange={(e) =>
+        set((p) => ({ ...p, maxParticipants: e.target.value }))
+      }
+    />
+  </div>
+</Card>
 
       <Card
         gradient="linear-gradient(135deg,#fdf4ff,#fae8ff)"
@@ -1698,8 +1718,8 @@ function Review({ form, isFree }) {
     {
       icon: "⏰",
       label: "Reg. Deadline",
-      value: form.deadline
-        ? new Date(form.deadline).toLocaleDateString("en-IN", {
+      value: form.registrationDeadline
+        ? new Date(form.registrationDeadline).toLocaleDateString("en-IN", {
             day: "numeric",
             month: "long",
             year: "numeric",
@@ -1944,11 +1964,13 @@ export default function CreateEvent() {
       if (!form.venue.state) return fail("Please select the state.");
       if (!form.startDate) return fail("Please set the start date and time.");
       if (!form.endDate) return fail("Please set the end date and time.");
-      if (!form.deadline) return fail("Please set the registration deadline.");
+      if (!form.registrationDeadline) return fail("Please set the registration deadline.");
     }
     if (step === 4) {
       if (!isFree && form.fee === "")
         return fail("Please enter the entry fee.");
+      if (!form.maxParticipants)
+    return fail("Please enter maximum participants.");
       if (!form.eligibility.trim())
         return fail("Please define eligibility criteria.");
     }

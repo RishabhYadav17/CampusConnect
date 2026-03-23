@@ -7,5 +7,6 @@ export const forgotPassword = (data) =>
   axiosInstance.post("/auth/forgot-password", data);
 export const resetPassword = (data) =>
   axiosInstance.post("/auth/reset-password", data);
-export const getProfile = () => axiosInstance.get("/auth/profile");
+export const getProfile = () => axiosInstance.get("/api/auth/profile");
 export const updateProfile = (data) => axiosInstance.put("/auth/profile", data);
+
