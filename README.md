@@ -124,35 +124,9 @@ campusconnect/
     └── package.json
 ```
 
----
 
-## Key .env Variables
 
-### server/.env
-```
-PORT=5000
-MONGO_URI=mongodb+srv://...
-JWT_SECRET=your_jwt_secret
-JWT_REFRESH_SECRET=your_refresh_secret
 
-RAZORPAY_KEY_ID=rzp_test_...
-RAZORPAY_KEY_SECRET=...
-
-EMAIL_USER=your@gmail.com
-EMAIL_PASS=your_app_password
-
-CLOUDINARY_CLOUD_NAME=...
-CLOUDINARY_API_KEY=...
-CLOUDINARY_API_SECRET=...
-
-CLIENT_URL=http://localhost:5173
-```
-
-### client/.env
-```
-VITE_API_URL=http://localhost:5000/api
-VITE_RAZORPAY_KEY_ID=rzp_test_...
-```
 
 ---
 
