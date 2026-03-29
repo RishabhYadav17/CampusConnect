@@ -1,6 +1,5 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { useAuth } from "../../hooks/useAuth.js";
 import { registerUser } from "../../services/authService.js";
 import { getError } from "../../utils/helpers.js";
 
@@ -107,7 +106,6 @@ function Input({ icon, ...p }) {
 }
 
 export default function Register() {
-  const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -127,6 +125,9 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.role) {
+      return setError("Please select a role (Student or Organizer)");
+    }
     if (form.password.length < 6)
       return setError("Password must be at least 6 characters.");
     if (!/^\d{10}$/.test(form.phone))
@@ -134,10 +135,14 @@ export default function Register() {
     setLoading(true);
     try {
       const res = await registerUser(form);
-      const { token, user } = res.data;
-      login(token, user);
-      if (user.role === "organizer") navigate("/organizer/dashboard");
-      else navigate("/home");
+      const { user } = res.data;
+
+      if (user.role === "organizer") {
+        alert("Registration successful! Wait for admin approval.");
+        navigate("/login");
+      } else {
+        navigate("/home");
+      }
     } catch (err) {
       setError(getError(err));
     } finally {

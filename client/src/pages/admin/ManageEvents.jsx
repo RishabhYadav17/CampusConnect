@@ -1,26 +1,51 @@
+import AdminLayout from "../../components/admin/AdminLayout";
 import React, { useEffect, useState } from "react";
 import axiosInstance from "../../utils/axiosInstance.js";
-import { formatDate, getError } from "../../utils/helpers.js";
+import { getError } from "../../utils/helpers.js";
 import Loader from "../../components/common/Loader.jsx";
 
 export default function ManageEvents() {
-  const [events, setEvents] = useState([]);
+  const [pendingEvents, setPendingEvents] = useState([]);
+  const [approvedEvents, setApprovedEvents] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
-    axiosInstance
-      .get("/admin/events")
-      .then((res) => setEvents(res.data?.events || res.data || []))
-      .catch((err) => setError(getError(err)))
-      .finally(() => setLoading(false));
+    fetchEvents();
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!confirm("Delete this event?")) return;
+  const fetchEvents = async () => {
     try {
-      await axiosInstance.delete(`/admin/events/${id}`);
-      setEvents((prev) => prev.filter((e) => e._id !== id));
+      const res = await axiosInstance.get("/admin/events");
+
+      const allEvents = res.data?.events || [];
+
+      setPendingEvents(allEvents.filter((e) => e.approvalStatus === "pending"));
+
+      setApprovedEvents(
+        allEvents.filter((e) => e.approvalStatus === "approved"),
+      );
+    } catch (err) {
+      alert(getError(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApprove = async (id) => {
+    try {
+      await axiosInstance.put(`/admin/events/${id}/approve`);
+      fetchEvents();
+    } catch (err) {
+      alert(getError(err));
+    }
+  };
+
+  const handleReject = async (id) => {
+    try {
+      await axiosInstance.put(`/admin/events/${id}/reject`, {
+        reason: "Not valid",
+      });
+      fetchEvents();
     } catch (err) {
       alert(getError(err));
     }
@@ -29,63 +54,111 @@ export default function ManageEvents() {
   if (loading) return <Loader />;
 
   return (
-    <div className="min-h-screen pt-24 px-6 pb-16 max-w-6xl mx-auto">
-      <div className="mb-10">
-        <span className="section-label">Admin</span>
-        <h1 className="text-4xl mt-2" style={{ color: "#fdfaf4" }}>
-          Manage Events
-        </h1>
-        <p className="section-label mt-2">{events.length} total</p>
-      </div>
-
-      {error && (
-        <div
-          className="rounded-xl p-4 text-sm mb-6"
-          style={{
-            backgroundColor: "rgba(239,68,68,0.1)",
-            color: "#f87171",
-            border: "1px solid rgba(239,68,68,0.2)",
-          }}
-        >
-          {error}
+    <AdminLayout>
+      <div className="max-w-7xl mx-auto bg-gray-50 min-h-screen">
+        {/* HEADER */}
+        <div className="mb-10">
+          <p className="text-xs font-semibold text-green-600 uppercase">
+            Admin
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-900 leading-tight">
+            Manage Events
+          </h1>
+          <p className="text-gray-500 mt-1">
+            Approve and manage event listings
+          </p>
         </div>
-      )}
 
-      <div className="flex flex-col gap-4">
-        {events.map((event) => (
-          <div
-            key={event._id}
-            className="card flex items-center justify-between gap-4"
-          >
-            <div>
-              <p className="font-medium mb-1" style={{ color: "#fdfaf4" }}>
-                {event.title}
-              </p>
-              <p
-                className="text-sm"
-                style={{ color: "#ede0c4", opacity: 0.55 }}
-              >
-                📅 {formatDate(event.date)} · 🏫{" "}
-                {event.organizer?.name || "N/A"}
-              </p>
-            </div>
-            <div className="flex items-center gap-3">
-              <span
-                className={`badge ${event.published ? "badge-green" : "badge-gold"}`}
-              >
-                {event.published ? "Live" : "Draft"}
-              </span>
-              <button
-                onClick={() => handleDelete(event._id)}
-                className="btn-danger text-xs"
-                style={{ padding: "6px 14px" }}
-              >
-                Delete
-              </button>
-            </div>
+        {/* 🔴 PENDING EVENTS */}
+        <div className="bg-white rounded-3xl shadow-md border border-gray-100 mb-8 overflow-hidden">
+          <div className="px-6 py-4 border-b flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Pending Events
+            </h2>
+            <span className="text-sm text-gray-500">
+              {pendingEvents.length} pending
+            </span>
           </div>
-        ))}
+
+          <div className="divide-y">
+            {pendingEvents.length === 0 ? (
+              <p className="text-center py-6 text-gray-400">
+                No pending events 🚀
+              </p>
+            ) : (
+              pendingEvents.map((event) => (
+                <div
+                  key={event._id}
+                  className="flex items-center justify-between px-6 py-5 hover:bg-gray-50 transition"
+                >
+                  {/* LEFT */}
+                  <div>
+                    <p className="font-semibold text-gray-900">{event.title}</p>
+                    <p className="text-sm text-gray-500">
+                      {event.organizer?.name} • {event.category}
+                    </p>
+                  </div>
+
+                  {/* RIGHT */}
+                  <div className="flex gap-3">
+                    <button
+                      onClick={() => handleApprove(event._id)}
+                      className="px-4 py-1.5 text-sm rounded-lg bg-green-600 text-white hover:bg-green-700"
+                    >
+                      Approve
+                    </button>
+
+                    <button
+                      onClick={() => handleReject(event._id)}
+                      className="px-4 py-1.5 text-sm rounded-lg bg-red-100 text-red-600 hover:bg-red-200"
+                    >
+                      Reject
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* 🟢 APPROVED EVENTS */}
+        <div className="bg-white rounded-3xl shadow-md border border-gray-100 overflow-hidden">
+          <div className="px-6 py-4 border-b flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Approved Events
+            </h2>
+            <span className="text-sm text-gray-500">
+              {approvedEvents.length} total
+            </span>
+          </div>
+
+          <div className="divide-y">
+            {approvedEvents.length === 0 ? (
+              <p className="text-center py-6 text-gray-400">
+                No approved events
+              </p>
+            ) : (
+              approvedEvents.map((event) => (
+                <div
+                  key={event._id}
+                  className="flex items-center justify-between px-6 py-5 hover:bg-gray-50 transition"
+                >
+                  <div>
+                    <p className="font-semibold text-gray-900">{event.title}</p>
+                    <p className="text-sm text-gray-500">
+                      {event.organizer?.name} • {event.category}
+                    </p>
+                  </div>
+
+                  <span className="text-xs px-3 py-1 rounded-full bg-green-100 text-green-700">
+                    Approved
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

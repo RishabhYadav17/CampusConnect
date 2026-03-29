@@ -24,9 +24,19 @@ export default function Login() {
       const res = await loginUser(form);
       const { token, user } = res.data;
       login(token, user);
-      if (user.role === "admin") navigate("/admin/dashboard");
-      else if (user.role === "organizer") navigate("/organizer/dashboard");
-      else navigate("/home");
+
+      if (user.role === "admin") {
+        navigate("/admin/dashboard");
+      } else if (user.role === "organizer") {
+        if (user.organizerStatus !== "approved") {
+          alert("Your account is pending admin approval");
+          return;
+        }
+
+        navigate("/organizer/dashboard");
+      } else {
+        navigate("/home");
+      }
     } catch (err) {
       setError(getError(err));
     } finally {
