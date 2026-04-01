@@ -107,7 +107,6 @@ function Input({ icon, ...p }) {
 }
 
 export default function Register() {
-  const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -127,6 +126,9 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.role) {
+      return setError("Please select a role (Student or Organizer)");
+    }
     if (form.password.length < 6)
       return setError("Password must be at least 6 characters.");
     if (!/^\d{10}$/.test(form.phone))

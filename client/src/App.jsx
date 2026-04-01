@@ -45,6 +45,7 @@ import PaymentReports from "./pages/admin/PaymentReports.jsx";
 // Pages that should NOT show the Navbar + Footer
 const FULLSCREEN_ROUTES = [
   "/organizer",
+  "/admin", // Admin login page
   "/login",
   "/register",
   "/forgot-password",
