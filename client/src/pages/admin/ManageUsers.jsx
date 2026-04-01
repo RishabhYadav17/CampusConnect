@@ -16,11 +16,12 @@ export default function ManageUsers() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!confirm("Delete this user?")) return;
+  const handleToggleStatus = async (id) => {
     try {
-      await axiosInstance.delete(`/admin/users/${id}`);
-      setUsers((prev) => prev.filter((u) => u._id !== id));
+      const res = await axiosInstance.put(`/admin/users/${id}/toggle-status`);
+      setUsers((prev) =>
+        prev.map((u) => (u._id === id ? { ...u, isActive: res.data?.isActive } : u))
+      );
     } catch (err) {
       alert(getError(err));
     }
@@ -100,7 +101,7 @@ export default function ManageUsers() {
             </span>
             <div className="col-span-2 flex justify-end">
               <button
-                onClick={() => handleDelete(u._id)}
+                onClick={() => handleToggleStatus(u._id)}
                 className="btn-danger text-xs"
                 style={{ padding: "6px 14px" }}
               >

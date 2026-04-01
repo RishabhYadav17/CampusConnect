@@ -1681,9 +1681,9 @@ function EventCard({ event, index }) {
         <div
           style={{ height: "170px", overflow: "hidden", position: "relative" }}
         >
-          {event.image && !imgError ? (
+          {(event.banner || event.image) && !imgError ? (
             <img
-              src={event.image}
+              src={event.banner || event.image}
               alt={event.title}
               onError={() => setImgError(true)}
               style={{
@@ -1731,7 +1731,7 @@ function EventCard({ event, index }) {
               fontWeight: 700,
             }}
           >
-            {event.fee > 0 ? formatCurrency(event.fee) : "FREE"}
+            {event.registrationFee > 0 ? formatCurrency(event.registrationFee) : "FREE"}
           </div>
           {event.category && (
             <div
@@ -1787,10 +1787,10 @@ function EventCard({ event, index }) {
             }}
           >
             <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
-              📅 {formatDate(event.date)}
+              📅 {formatDate(event.startDate)}
             </span>
             <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
-              📍 {event.location || "Online"}
+              📍 {event.venue?.city || event.venue?.name || "TBA"}
             </span>
           </div>
           <div
@@ -1930,60 +1930,14 @@ export default function Home() {
         );
       });
     }
-    // MOCK DATA — delete next 6 lines when backend is ready
-    setEvents([
-      {
-        _id: "event1",
-        title: "Inter College Cricket Championship 2025",
-        description:
-          "The biggest inter-college cricket tournament. T20 format, 50+ colleges competing for glory.",
-        category: "Cricket",
-        fee: 500,
-        date: "Apr 15, 2025",
-        location: "Wankhede Stadium, Mumbai",
-        image:
-          "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=400&h=220&fit=crop",
-      },
-      {
-        _id: "event2",
-        title: "Naach Utsav - Inter College Dance Fest",
-        description:
-          "Solo, duet and group categories across Bollywood, classical and hip-hop. Perform before 2000 students.",
-        category: "Dancing",
-        fee: 0,
-        date: "May 5, 2025",
-        location: "NSCI Dome, Mumbai",
-        image:
-          "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=400&h=220&fit=crop",
-      },
-      {
-        _id: "event3",
-        title: "Sur Sangram - National Vocal Championship",
-        description:
-          "A stage for the finest voices in college India. Solo vocals and Bollywood covers.",
-        category: "Singing",
-        fee: 200,
-        date: "Apr 20, 2025",
-        location: "Siri Fort Auditorium, Delhi",
-        image:
-          "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=400&h=220&fit=crop",
-      },
-      {
-        _id: "event4",
-        title: "National College Football League 2025",
-        description:
-          "The most prestigious inter-college football tournament. 32 teams, knockout format.",
-        category: "Football",
-        fee: 1000,
-        date: "Apr 22, 2025",
-        location: "Salt Lake Stadium, Kolkata",
-        image:
-          "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=400&h=220&fit=crop",
-      },
-    ]);
-    setLoading(false);
-    // When backend ready replace above 2 lines with:
-    // getEvents().then(res=>setEvents(res.data?.events||res.data||[])).catch(err=>setError(getError(err))).finally(()=>setLoading(false))
+    // Real API call to backend
+    getEvents({ page: 1, limit: 8 })
+      .then((res) => {
+        const data = res.data;
+        setEvents(data?.events || data || []);
+      })
+      .catch((err) => setError(getError(err)))
+      .finally(() => setLoading(false));
   }, []);
 
   const filtered = events.filter(

@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
-import { registerUser } from "../../services/authService.js";
+import { registerUser, registerOrganizer } from "../../services/authService.js";
 import { getError } from "../../utils/helpers.js";
 
 const T = {
@@ -114,7 +114,7 @@ export default function Register() {
     email: "",
     phone: "",
     password: "",
-    role: "",
+    role: "user",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -133,11 +133,18 @@ export default function Register() {
       return setError("Please enter a valid 10-digit phone number.");
     setLoading(true);
     try {
-      const res = await registerUser(form);
-      const { token, user } = res.data;
-      login(token, user);
-      if (user.role === "organizer") navigate("/organizer/dashboard");
-      else navigate("/home");
+      let res;
+      if (form.role === "organizer") {
+        res = await registerOrganizer(form);
+        // Organizer needs admin approval first — show message, don't login yet
+        navigate("/login", { state: { message: "Registration submitted! Await admin approval before logging in." } });
+        return;
+      } else {
+        res = await registerUser(form);
+        const { token, user } = res.data;
+        login(token, user);
+        navigate("/home");
+      }
     } catch (err) {
       setError(getError(err));
     } finally {

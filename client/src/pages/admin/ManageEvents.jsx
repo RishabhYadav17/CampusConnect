@@ -25,7 +25,29 @@ export default function ManageEvents() {
       alert(getError(err));
     }
   };
+ const handleApprove = async (id) => {
+    try {
+      await axiosInstance.put(`/admin/events/${id}/approve`);
+      setEvents((prev) =>
+        prev.map((e) => (e._id === id ? { ...e, approvalStatus: "approved" } : e))
+      );
+    } catch (err) {
+      alert(getError(err));
+    }
+  };
 
+  const handleReject = async (id) => {
+    const reason = prompt("Enter rejection reason:");
+    if (!reason) return;
+    try {
+      await axiosInstance.put(`/admin/events/${id}/reject`, { reason });
+      setEvents((prev) =>
+        prev.map((e) => (e._id === id ? { ...e, approvalStatus: "rejected" } : e))
+      );
+    } catch (err) {
+      alert(getError(err));
+    }
+  };
   if (loading) return <Loader />;
 
   return (

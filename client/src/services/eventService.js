@@ -14,3 +14,4 @@ export const deleteEvent = (id) => axiosInstance.delete(`/events/${id}`);
 export const getMyEvents = () => axiosInstance.get("/events/my-events");
 export const publishEvent = (id) =>
   axiosInstance.patch(`/events/${id}/publish`);
+

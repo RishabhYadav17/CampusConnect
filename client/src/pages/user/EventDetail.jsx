@@ -427,518 +427,7 @@ export default function EventDetail() {
   ]);
 
   useEffect(() => {
-    // ── MOCK DATA (delete lines 1-42 below when backend is ready) ──
-    const MOCK = [
-      {
-        _id: "event1",
-        title: "Inter College Cricket Championship 2025",
-        description:
-          "The biggest inter-college cricket tournament of the year. Teams from 50+ colleges compete in T20 format for the ultimate glory. Exciting matches, top-level competition and unforgettable moments await every participant and spectator.",
-        category: "Cricket",
-        eventType: "team",
-        teamSettings: { minMembers: 11, maxMembers: 15 },
-        fee: 500,
-        startDate: "2025-04-15T09:00",
-        endDate: "2025-04-20T18:00",
-        registrationDeadline: "2025-04-10T23:59",
-        venue: {
-          name: "Wankhede Stadium",
-          address: "D Road, Churchgate",
-          city: "Mumbai",
-          state: "Maharashtra",
-        },
-        image:
-          "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=800&h=400&fit=crop",
-        rules:
-          "1. All participants must carry valid college ID.\n2. Teams must report 30 minutes before match.\n3. No. of players on field: 11. Substitutes allowed: 4.\n4. Decision of organizing committee is final and binding.",
-        eligibility:
-          "• Open to all undergraduate students\n• Valid college ID mandatory at venue\n• Age limit: 18–26 years\n• Maximum 2 teams per college",
-        prizes: [
-          { pos: "1st", reward: "₹25,000 + Gold Trophy + Certificate" },
-          { pos: "2nd", reward: "₹15,000 + Silver Trophy + Certificate" },
-          { pos: "3rd", reward: "₹10,000 + Bronze Trophy + Certificate" },
-        ],
-        organizer: { name: "CampusConnect Sports Cell" },
-      },
-      {
-        _id: "event2",
-        title: "Naach Utsav — Inter College Dance Fest",
-        description:
-          "Showcase your dance talent on the biggest college stage. Solo, duet and group categories across Bollywood, classical, hip-hop and fusion. Perform in front of a 2000-strong audience and celebrity judges.",
-        category: "Dancing",
-        eventType: "solo",
-        fee: 0,
-        startDate: "2025-05-05T10:00",
-        endDate: "2025-05-05T20:00",
-        registrationDeadline: "2025-05-01T23:59",
-        venue: {
-          name: "NSCI Dome",
-          address: "Worli",
-          city: "Mumbai",
-          state: "Maharashtra",
-        },
-        image:
-          "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=800&h=400&fit=crop",
-        rules:
-          "1. Performance time: 5–7 minutes per entry.\n2. Music must be submitted 48 hours before event.\n3. Vulgarity will lead to disqualification.",
-        eligibility:
-          "• Open to all college students\n• Valid college ID required\n• One entry per category per college",
-        prizes: [
-          { pos: "1st", reward: "₹20,000 + Gold Trophy" },
-          { pos: "2nd", reward: "₹12,000 + Silver Trophy" },
-          { pos: "3rd", reward: "₹8,000 + Bronze Trophy" },
-        ],
-        organizer: { name: "CampusConnect Cultural Cell" },
-      },
-      {
-        _id: "event3",
-        title: "Sur Sangram — National Vocal Championship",
-        description:
-          "A stage for the finest voices in college India. Solo vocals, classical recitals and Bollywood covers. Perform before celebrity judges and a packed audience of 1500+ students.",
-        category: "Singing",
-        eventType: "solo",
-        fee: 200,
-        startDate: "2025-04-20T11:00",
-        endDate: "2025-04-20T21:00",
-        registrationDeadline: "2025-04-15T23:59",
-        venue: {
-          name: "Siri Fort Auditorium",
-          address: "August Kranti Marg",
-          city: "Delhi",
-          state: "Delhi",
-        },
-        image:
-          "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&h=400&fit=crop",
-        rules:
-          "1. Performance time: 3–5 minutes.\n2. Backing tracks allowed, live instruments preferred.\n3. Original compositions get bonus points.",
-        eligibility:
-          "• Open to all college students\n• Age 18–25 years\n• One participant per college per category",
-        prizes: [
-          { pos: "1st", reward: "₹15,000 + Trophy + Recording Opportunity" },
-          { pos: "2nd", reward: "₹10,000 + Trophy" },
-          { pos: "3rd", reward: "₹5,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Music Society" },
-      },
-      {
-        _id: "event4",
-        title: "National College Football League 2025",
-        description:
-          "The most prestigious inter-college football tournament in India. 32 teams battle in a league format followed by knockouts. Show us the beautiful game at its finest.",
-        category: "Football",
-        eventType: "team",
-        teamSettings: { minMembers: 11, maxMembers: 16 },
-        fee: 1000,
-        startDate: "2025-04-22T08:00",
-        endDate: "2025-04-28T20:00",
-        registrationDeadline: "2025-04-18T23:59",
-        venue: {
-          name: "Salt Lake Stadium",
-          address: "Bidhannagar",
-          city: "Kolkata",
-          state: "West Bengal",
-        },
-        image:
-          "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800&h=400&fit=crop",
-        rules:
-          "1. FIFA rules apply with minor modifications.\n2. Each match: 2 halves of 30 minutes.\n3. Yellow/Red card system strictly enforced.",
-        eligibility:
-          "• Full-time college students only\n• Valid college ID mandatory\n• Max 1 team per college",
-        prizes: [
-          { pos: "1st", reward: "₹50,000 + Championship Trophy" },
-          { pos: "2nd", reward: "₹30,000 + Trophy" },
-          { pos: "3rd", reward: "₹20,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Football Federation" },
-      },
-      // Sports section events
-      {
-        _id: "sport-cricket",
-        title: "Inter College Cricket Championship",
-        description:
-          "Annual inter-college cricket tournament. Teams from across the state compete in T20 format.",
-        category: "Cricket",
-        eventType: "team",
-        teamSettings: { minMembers: 11, maxMembers: 15 },
-        fee: 500,
-        startDate: "2025-04-15T09:00",
-        endDate: "2025-04-20T18:00",
-        registrationDeadline: "2025-04-10T23:59",
-        venue: {
-          name: "Wankhede Stadium",
-          address: "D Road",
-          city: "Mumbai",
-          state: "Maharashtra",
-        },
-        image:
-          "https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=800&h=400&fit=crop",
-        rules:
-          "1. Valid college ID mandatory.\n2. Report 30 min before match.\n3. 11 players per side, 4 substitutes allowed.",
-        eligibility:
-          "• Undergraduate students only\n• Valid college ID required\n• Max 2 teams per college",
-        prizes: [
-          { pos: "1st", reward: "₹25,000 + Trophy" },
-          { pos: "2nd", reward: "₹15,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Sports Cell" },
-      },
-      {
-        _id: "sport-football",
-        title: "National College Football League",
-        description:
-          "The most prestigious inter-college football tournament. 32 teams, league + knockout format.",
-        category: "Football",
-        eventType: "team",
-        teamSettings: { minMembers: 11, maxMembers: 16 },
-        fee: 1000,
-        startDate: "2025-04-22T08:00",
-        endDate: "2025-04-28T18:00",
-        registrationDeadline: "2025-04-18T23:59",
-        venue: {
-          name: "Salt Lake Stadium",
-          address: "Bidhannagar",
-          city: "Kolkata",
-          state: "West Bengal",
-        },
-        image:
-          "https://images.unsplash.com/photo-1522778119026-d647f0596c20?w=800&h=400&fit=crop",
-        rules:
-          "1. FIFA rules apply.\n2. 2 halves of 30 minutes each.\n3. Yellow/Red cards enforced.",
-        eligibility:
-          "• Full-time college students\n• Valid ID mandatory\n• Max 1 team per college",
-        prizes: [
-          { pos: "1st", reward: "₹50,000 + Championship Trophy" },
-          { pos: "2nd", reward: "₹30,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Football Federation" },
-      },
-      {
-        _id: "sport-basketball",
-        title: "Inter College Basketball Cup",
-        description:
-          "Fast-paced inter-college basketball tournament. 5v5 format, FIBA rules. Compete for the championship.",
-        category: "Basketball",
-        eventType: "team",
-        teamSettings: { minMembers: 5, maxMembers: 10 },
-        fee: 800,
-        startDate: "2025-05-03T09:00",
-        endDate: "2025-05-05T18:00",
-        registrationDeadline: "2025-04-28T23:59",
-        venue: {
-          name: "SRMC Court",
-          address: "Poonamallee High Rd",
-          city: "Chennai",
-          state: "Tamil Nadu",
-        },
-        image:
-          "https://images.unsplash.com/photo-1546519638405-a3b14f4cfdf4?w=800&h=400&fit=crop",
-        rules:
-          "1. FIBA rules apply.\n2. 4 quarters of 10 minutes.\n3. Proper sports shoes mandatory.",
-        eligibility:
-          "• College students only\n• Valid ID required\n• Max 1 team per college",
-        prizes: [
-          { pos: "1st", reward: "₹20,000 + Trophy" },
-          { pos: "2nd", reward: "₹12,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Sports Cell" },
-      },
-      {
-        _id: "sport-badminton",
-        title: "All India College Badminton Open",
-        description:
-          "National-level college badminton tournament. Singles and doubles categories. Battle for top ranking.",
-        category: "Badminton",
-        eventType: "solo",
-        fee: 300,
-        startDate: "2025-05-10T08:00",
-        endDate: "2025-05-12T18:00",
-        registrationDeadline: "2025-05-05T23:59",
-        venue: {
-          name: "Siri Fort Stadium",
-          address: "August Kranti Marg",
-          city: "Delhi",
-          state: "Delhi",
-        },
-        image:
-          "https://images.unsplash.com/photo-1613918431703-aa50889e3be8?w=800&h=400&fit=crop",
-        rules:
-          "1. BWF rules apply.\n2. Best of 3 sets format.\n3. Players must bring own rackets.",
-        eligibility:
-          "• College students only\n• Valid ID required\n• Max 2 entries per college",
-        prizes: [
-          { pos: "1st", reward: "₹15,000 + Trophy" },
-          { pos: "2nd", reward: "₹8,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Sports Cell" },
-      },
-      {
-        _id: "sport-swimming",
-        title: "University Aquatics Championship",
-        description:
-          "Compete in multiple swimming events — freestyle, butterfly, backstroke and relay. Olympic-standard pool.",
-        category: "Swimming",
-        eventType: "solo",
-        fee: 400,
-        startDate: "2025-05-18T07:00",
-        endDate: "2025-05-18T18:00",
-        registrationDeadline: "2025-05-12T23:59",
-        venue: {
-          name: "Nehru Pool",
-          address: "NSCI Complex",
-          city: "Pune",
-          state: "Maharashtra",
-        },
-        image:
-          "https://images.unsplash.com/photo-1530549387789-4c1017266635?w=800&h=400&fit=crop",
-        rules:
-          "1. FINA rules apply.\n2. Proper swimwear mandatory.\n3. Medical certificate required.",
-        eligibility: "• College students\n• Valid ID required\n• Age 18-25",
-        prizes: [
-          { pos: "1st", reward: "₹12,000 + Gold Medal" },
-          { pos: "2nd", reward: "₹8,000 + Silver Medal" },
-        ],
-        organizer: { name: "CampusConnect Aquatics" },
-      },
-      {
-        _id: "sport-athletics",
-        title: "Inter University Track & Field Meet",
-        description:
-          "Test your speed, strength and stamina. 100m, 200m, 400m, long jump, high jump and relay events.",
-        category: "Athletics",
-        eventType: "solo",
-        fee: 200,
-        startDate: "2025-06-01T06:00",
-        endDate: "2025-06-02T18:00",
-        registrationDeadline: "2025-05-25T23:59",
-        venue: {
-          name: "Jawaharlal Nehru Stadium",
-          address: "Lodhi Road",
-          city: "Delhi",
-          state: "Delhi",
-        },
-        image:
-          "https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=800&h=400&fit=crop",
-        rules:
-          "1. IAAF rules apply.\n2. Proper athletic gear required.\n3. Medical clearance needed.",
-        eligibility:
-          "• College students\n• Valid ID required\n• Max 2 entries per event",
-        prizes: [
-          { pos: "1st", reward: "₹10,000 + Gold Medal" },
-          { pos: "2nd", reward: "₹6,000 + Silver Medal" },
-        ],
-        organizer: { name: "CampusConnect Athletics" },
-      },
-      {
-        _id: "sport-tennis",
-        title: "College Tennis Grand Prix",
-        description:
-          "Singles and doubles tennis tournament across clay and hard courts. Compete against the best college players.",
-        category: "Tennis",
-        eventType: "solo",
-        fee: 500,
-        startDate: "2025-06-08T08:00",
-        endDate: "2025-06-10T18:00",
-        registrationDeadline: "2025-06-02T23:59",
-        venue: {
-          name: "R.K. Khanna Complex",
-          address: "Africa Avenue",
-          city: "Delhi",
-          state: "Delhi",
-        },
-        image:
-          "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=400&fit=crop",
-        rules:
-          "1. ITF rules apply.\n2. Best of 3 sets.\n3. Players must bring own rackets.",
-        eligibility: "• College students\n• Valid ID required",
-        prizes: [
-          { pos: "1st", reward: "₹15,000 + Trophy" },
-          { pos: "2nd", reward: "₹8,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Tennis" },
-      },
-      {
-        _id: "sport-kabaddi",
-        title: "National College Kabaddi League",
-        description:
-          "The ultimate test of strength, agility and teamwork. 7v7 format, standard kabaddi rules. Show your raiding skills.",
-        category: "Kabaddi",
-        eventType: "team",
-        teamSettings: { minMembers: 7, maxMembers: 12 },
-        fee: 600,
-        startDate: "2025-06-15T09:00",
-        endDate: "2025-06-17T18:00",
-        registrationDeadline: "2025-06-10T23:59",
-        venue: {
-          name: "Thyagaraj Stadium",
-          address: "INA",
-          city: "Delhi",
-          state: "Delhi",
-        },
-        image:
-          "https://images.unsplash.com/photo-1529900748604-07564a03e7a6?w=800&h=400&fit=crop",
-        rules:
-          "1. Standard kabaddi rules.\n2. 7 players on field.\n3. 20-minute halves.",
-        eligibility:
-          "• College students\n• Valid ID required\n• Max 1 team per college",
-        prizes: [
-          { pos: "1st", reward: "₹20,000 + Trophy" },
-          { pos: "2nd", reward: "₹12,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Kabaddi Federation" },
-      },
-      // Cultural section events
-      {
-        _id: "cultural-singing",
-        title: "Sur Sangram - National Vocal Championship",
-        description:
-          "A stage for the finest voices in college India. Solo vocals, classical recitals and Bollywood covers. Perform before celebrity judges.",
-        category: "Singing",
-        eventType: "solo",
-        fee: 200,
-        startDate: "2025-04-20T11:00",
-        endDate: "2025-04-20T21:00",
-        registrationDeadline: "2025-04-15T23:59",
-        venue: {
-          name: "Siri Fort Auditorium",
-          address: "August Kranti Marg",
-          city: "Delhi",
-          state: "Delhi",
-        },
-        image:
-          "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?w=800&h=400&fit=crop",
-        rules:
-          "1. Performance: 3-5 minutes.\n2. Backing tracks allowed.\n3. No vulgarity.",
-        eligibility: "• All college students\n• Age 18-25",
-        prizes: [
-          { pos: "1st", reward: "₹15,000 + Trophy" },
-          { pos: "2nd", reward: "₹10,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Music Society" },
-      },
-      {
-        _id: "cultural-dancing",
-        title: "Naach Utsav - Inter College Dance Fest",
-        description:
-          "Showcase your dance talent. Solo, duet and group categories across Bollywood, classical and hip-hop styles.",
-        category: "Dancing",
-        eventType: "solo",
-        fee: 0,
-        startDate: "2025-05-05T10:00",
-        endDate: "2025-05-05T20:00",
-        registrationDeadline: "2025-05-01T23:59",
-        venue: {
-          name: "NSCI Dome",
-          address: "Worli",
-          city: "Mumbai",
-          state: "Maharashtra",
-        },
-        image:
-          "https://images.unsplash.com/photo-1508700115892-45ecd05ae2ad?w=800&h=400&fit=crop",
-        rules:
-          "1. Performance: 5-7 minutes.\n2. Music submitted 48hrs before.\n3. No vulgarity.",
-        eligibility: "• All college students\n• Valid ID required",
-        prizes: [
-          { pos: "1st", reward: "₹20,000 + Trophy" },
-          { pos: "2nd", reward: "₹12,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Cultural Cell" },
-      },
-      {
-        _id: "cultural-fashion",
-        title: "Campus Runway - College Fashion Week",
-        description:
-          "Walk the ramp in your own designs. Theme-based categories with celebrity judges on the panel.",
-        category: "Fashion",
-        eventType: "solo",
-        fee: 300,
-        startDate: "2025-05-14T14:00",
-        endDate: "2025-05-14T21:00",
-        registrationDeadline: "2025-05-08T23:59",
-        venue: {
-          name: "JW Marriott Ballroom",
-          address: "Vittal Mallya Road",
-          city: "Bangalore",
-          state: "Karnataka",
-        },
-        image:
-          "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&h=400&fit=crop",
-        rules:
-          "1. Walk time: 2-3 minutes.\n2. Outfit must be original creation.\n3. No borrowed outfits.",
-        eligibility: "• All college students\n• Age 18-26",
-        prizes: [
-          { pos: "1st", reward: "₹25,000 + Trophy" },
-          { pos: "2nd", reward: "₹15,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Fashion Club" },
-      },
-      {
-        _id: "cultural-theatre",
-        title: "Naatak Mela - College Drama Competition",
-        description:
-          "One-act plays, street theatre and monologues. Hindi and English categories. ₹50K prize pool.",
-        category: "Theatre",
-        eventType: "team",
-        teamSettings: { minMembers: 3, maxMembers: 12 },
-        fee: 500,
-        startDate: "2025-05-22T10:00",
-        endDate: "2025-05-23T20:00",
-        registrationDeadline: "2025-05-15T23:59",
-        venue: {
-          name: "Prithvi Theatre",
-          address: "Juhu Church Road",
-          city: "Mumbai",
-          state: "Maharashtra",
-        },
-        image:
-          "https://images.unsplash.com/photo-1503095396549-807759245b35?w=800&h=400&fit=crop",
-        rules:
-          "1. Performance: 20-30 minutes.\n2. Script must be original.\n3. Props must be safe.",
-        eligibility: "• All college students\n• Valid ID required",
-        prizes: [
-          { pos: "1st", reward: "₹25,000 + Trophy" },
-          { pos: "2nd", reward: "₹15,000 + Trophy" },
-          { pos: "3rd", reward: "₹10,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Drama Society" },
-      },
-      {
-        _id: "cultural-comedy",
-        title: "Hasa De - Open Mic Championship",
-        description:
-          "Open mic, roast battles and improv nights. 5 minutes to make the crowd lose it. Are you funny enough?",
-        category: "Comedy",
-        eventType: "solo",
-        fee: 150,
-        startDate: "2025-06-05T18:00",
-        endDate: "2025-06-05T23:00",
-        registrationDeadline: "2025-05-30T23:59",
-        venue: {
-          name: "The Comedy Store",
-          address: "Church Street",
-          city: "Bangalore",
-          state: "Karnataka",
-        },
-        image:
-          "https://images.unsplash.com/photo-1527224538127-2104bb71c51b?w=800&h=400&fit=crop",
-        rules:
-          "1. Set time: 5 minutes.\n2. No hate speech.\n3. Audience respect mandatory.",
-        eligibility: "• All college students\n• Age 18+",
-        prizes: [
-          { pos: "1st", reward: "₹10,000 + Trophy" },
-          { pos: "2nd", reward: "₹6,000 + Trophy" },
-        ],
-        organizer: { name: "CampusConnect Comedy Club" },
-      },
-    ];
-    const mockEvent = MOCK.find((e) => e._id === id);
-    if (mockEvent) {
-      setEvent(mockEvent);
-      setLoading(false);
-      return;
-    }
-    // ── END MOCK DATA ──
-
-    // Real backend call (uncomment when backend is ready)
+    // Fetch real event from backend
     getEventById(id)
       .then((res) => setEvent(res.data?.event || res.data))
       .catch(() => setPageError("Event not found or server is down."))
@@ -1026,15 +515,28 @@ export default function EventDetail() {
     setPaying(true);
     setError("");
     try {
+      // Map frontend field names to backend field names
+      const soloInfo = {
+        college: solo.college,
+        rollNumber: solo.rollNo,
+        phone: solo.phone,
+      };
+      const mappedMembers = members.map((m) => ({
+        name: m.name,
+        email: m.email,
+        phone: m.phone,
+        rollNumber: m.rollNo,
+        college: m.college,
+      }));
       const payload = {
         eventId: id,
         registrationType: regType,
         ...(regType === "solo"
-          ? { participantInfo: { ...solo } }
-          : { teamName, teamMembers: members }),
+          ? { participantInfo: soloInfo }
+          : { teamName, teamMembers: mappedMembers }),
       };
-      if (event?.fee > 0) {
-        const orderRes = await createOrder({ eventId: id, amount: event.fee });
+      if (event?.registrationFee > 0) {
+        const orderRes = await createOrder({ registrationId: id, amount: event.registrationFee });
         const { orderId, amount, currency } = orderRes.data;
         const options = {
           key: import.meta.env.VITE_RAZORPAY_KEY_ID,
@@ -1417,9 +919,9 @@ export default function EventDetail() {
                     lineHeight: 1,
                   }}
                 >
-                  {event.fee > 0 ? formatCurrency(event.fee) : "Free"}
+                  {event.registrationFee > 0 ? formatCurrency(event.registrationFee) : "Free"}
                 </p>
-                {event.fee > 0 && (
+                {event.registrationFee > 0 && (
                   <p
                     style={{
                       margin: "4px 0 0",
@@ -1542,7 +1044,7 @@ export default function EventDetail() {
                       "0 4px 20px rgba(22,163,74,0.35)";
                   }}
                 >
-                  {event.fee > 0
+                  {event.registrationFee > 0
                     ? `💳 Pay & Register`
                     : "✅ Register Now — Free"}
                 </button>
@@ -1641,7 +1143,7 @@ export default function EventDetail() {
                             letterSpacing: "0.08em",
                           }}
                         >
-                          {prize.pos || prize.position} Place
+                          {prize.position || prize.pos || "Prize"}
                         </p>
                         <p
                           style={{
@@ -2369,7 +1871,7 @@ export default function EventDetail() {
                         icon: "💰",
                         label: "Entry Fee",
                         value:
-                          event.fee > 0 ? formatCurrency(event.fee) : "🎉 Free",
+                          event.registrationFee > 0 ? formatCurrency(event.registrationFee) : "🎉 Free",
                       },
                       {
                         icon: "📅",
@@ -2570,7 +2072,7 @@ export default function EventDetail() {
                     >
                       By registering you confirm all details are accurate and
                       agree to the event rules.
-                      {event.fee > 0 && " Payment via Razorpay."}
+                      {event.registrationFee > 0 && " Payment via Razorpay."}
                     </p>
                   </div>
 
@@ -2672,8 +2174,8 @@ export default function EventDetail() {
                           />
                           Processing…
                         </>
-                      ) : event.fee > 0 ? (
-                        `💳 Pay ${formatCurrency(event.fee)} & Register`
+                      ) : event.registrationFee > 0 ? (
+                        `💳 Pay ${formatCurrency(event.registrationFee)} & Register`
                       ) : (
                         "✅ Confirm Registration"
                       )}
