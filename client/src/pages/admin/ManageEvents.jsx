@@ -11,15 +11,33 @@ export default function ManageEvents() {
   useEffect(() => {
     axiosInstance
       .get("/admin/events")
-      .then((res) => setEvents(res.data?.events || res.data || []))
+      .then((res) => {
+        const allEvents = res.data?.events || res.data || [];
+
+        const pendingEvents = allEvents.filter(
+          (e) => e.approvalStatus === "pending"
+        );
+
+        setEvents(pendingEvents);
+      })
       .catch((err) => setError(getError(err)))
       .finally(() => setLoading(false));
   }, []);
 
+  const handleApprove = async (id) => {
+  try {
+    await axiosInstance.put(`/admin/events/${id}/approve`);
+
+    // remove approved event from list
+    setEvents((prev) => prev.filter((e) => e._id !== id));
+  } catch (err) {
+    alert(getError(err));
+  }
+};
   const handleDelete = async (id) => {
     if (!confirm("Delete this event?")) return;
     try {
-      await axiosInstance.delete(`/admin/events/${id}`);
+      await axiosInstance.delete(`/events/${id}`);
       setEvents((prev) => prev.filter((e) => e._id !== id));
     } catch (err) {
       alert(getError(err));
@@ -70,11 +88,19 @@ export default function ManageEvents() {
               </p>
             </div>
             <div className="flex items-center gap-3">
-              <span
-                className={`badge ${event.published ? "badge-green" : "badge-gold"}`}
-              >
-                {event.published ? "Live" : "Draft"}
+              {/* Status */}
+              <span className="badge badge-gold">
+                Pending
               </span>
+              <button
+                onClick={() => handleApprove(event._id)}
+                className="text-xs px-3 py-1 rounded-lg bg-green-500 hover:bg-green-600 text-white"
+                style={{ padding: "6px 14px" }}
+              >
+                Approve
+              </button>
+
+              {/* Delete */}
               <button
                 onClick={() => handleDelete(event._id)}
                 className="btn-danger text-xs"

@@ -16,11 +16,15 @@ export default function ManageUsers() {
       .finally(() => setLoading(false));
   }, []);
 
-  const handleDelete = async (id) => {
-    if (!confirm("Delete this user?")) return;
+  const handleToggleStatus = async (id) => {
     try {
-      await axiosInstance.delete(`/admin/users/${id}`);
-      setUsers((prev) => prev.filter((u) => u._id !== id));
+      await axiosInstance.put(`/admin/users/${id}/toggle-status`);
+
+      setUsers((prev) =>
+        prev.map((u) =>
+          u._id === id ? { ...u, isActive: !u.isActive } : u
+        )
+      );
     } catch (err) {
       alert(getError(err));
     }
@@ -81,13 +85,13 @@ export default function ManageUsers() {
           >
             <span
               className="col-span-4 text-sm font-medium"
-              style={{ color: "#fdfaf4" }}
+              style={{ color: "#696969  " }}
             >
               {u.name}
             </span>
             <span
               className="col-span-4 text-sm"
-              style={{ color: "#ede0c4", opacity: 0.55 }}
+              style={{ color: "#E8A820  ", fonrweight: 900 }}
             >
               {u.email}
             </span>
@@ -97,14 +101,21 @@ export default function ManageUsers() {
               >
                 {u.role}
               </span>
+              
             </span>
             <div className="col-span-2 flex justify-end">
               <button
-                onClick={() => handleDelete(u._id)}
-                className="btn-danger text-xs"
-                style={{ padding: "6px 14px" }}
+                onClick={() => handleToggleStatus(u._id)}
+                className="text-xs"
+                style={{
+                  padding: "6px 14px",
+                  borderRadius: "6px",
+                  backgroundColor: u.isActive ? "#f87171" : "#34d399",
+                  color: "white",
+                  fontWeight: 600,
+                }}
               >
-                Delete
+                {u.isActive ? "Deactivate" : "Activate"}
               </button>
             </div>
           </div>

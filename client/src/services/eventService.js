@@ -11,6 +11,6 @@ export const updateEvent = (id, data) =>
     headers: { "Content-Type": "multipart/form-data" },
   });
 export const deleteEvent = (id) => axiosInstance.delete(`/events/${id}`);
-export const getMyEvents = () => axiosInstance.get("/events/my-events");
+export const getMyEvents = () => axiosInstance.get("/events/organizer/my-events");
 export const publishEvent = (id) =>
-  axiosInstance.patch(`/events/${id}/publish`);
+  axiosInstance.put(`/events/${id}/publish`);

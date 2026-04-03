@@ -20,25 +20,25 @@ export default function AdminDashboard() {
   const cards = [
     {
       label: "Total Users",
-      value: stats?.users || 0,
+      value: stats?.users?.total || 0,
       icon: "👤",
       link: "/admin/users",
     },
     {
       label: "Organizers",
-      value: stats?.organizers || 0,
+      value: stats?.organizers?.total || 0,
       icon: "🏫",
       link: "/admin/organizers",
     },
     {
       label: "Total Events",
-      value: stats?.events || 0,
+      value: stats?.events?.total || 0,
       icon: "🎪",
       link: "/admin/events",
     },
     {
       label: "Total Revenue",
-      value: `₹${stats?.revenue || 0}`,
+      value: `₹${stats?.revenue?.total || 0}`,
       icon: "💰",
       link: "/admin/payments",
     },
@@ -70,11 +70,9 @@ export default function AdminDashboard() {
 
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
         {cards.map((c) => (
-          <Link
+          <div
             key={c.label}
-            to={c.link}
             className="card flex items-center gap-4"
-            style={{ textDecoration: "none" }}
           >
             <div
               className="w-12 h-12 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
@@ -102,7 +100,7 @@ export default function AdminDashboard() {
                 {c.label}
               </p>
             </div>
-          </Link>
+          </div>
         ))}
       </div>
 

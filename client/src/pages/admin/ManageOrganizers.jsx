@@ -10,31 +10,33 @@ export default function ManageOrganizers() {
 
   useEffect(() => {
     axiosInstance
-      .get("/admin/organizers")
-      .then((res) => setOrganizers(res.data?.organizers || res.data || []))
+      .get("/admin/organizers/pending")
+      .then((res) => {
+        setOrganizers(res.data?.organizers || res.data || []);
+      })
       .catch((err) => setError(getError(err)))
       .finally(() => setLoading(false));
   }, []);
+const handleApprove = async (id) => {
+  try {
+    await axiosInstance.put(`/admin/organizers/${id}/approve`);
 
-  const handleApprove = async (id) => {
-    try {
-      await axiosInstance.patch(`/admin/organizers/${id}/approve`);
-      setOrganizers((prev) =>
-        prev.map((o) => (o._id === id ? { ...o, approved: true } : o)),
-      );
-    } catch (err) {
-      alert(getError(err));
-    }
-  };
+    // remove from list after approve (since it's no longer pending)
+    setOrganizers((prev) => prev.filter((o) => o._id !== id));
+  } catch (err) {
+    alert(getError(err));
+  }
+};
 
-  const handleReject = async (id) => {
-    try {
-      await axiosInstance.patch(`/admin/organizers/${id}/reject`);
-      setOrganizers((prev) => prev.filter((o) => o._id !== id));
-    } catch (err) {
-      alert(getError(err));
-    }
-  };
+const handleReject = async (id) => {
+  try {
+    await axiosInstance.put(`/admin/organizers/${id}/reject`);
+
+    setOrganizers((prev) => prev.filter((o) => o._id !== id));
+  } catch (err) {
+    alert(getError(err));
+  }
+};
 
   if (loading) return <Loader />;
 
@@ -88,11 +90,11 @@ export default function ManageOrganizers() {
               </div>
               <div className="flex items-center gap-3">
                 <span
-                  className={`badge ${o.approved ? "badge-green" : "badge-gold"}`}
+                  className={`badge ${o.organizerStatus === "approved" ? "badge-green" : "badge-gold"}`}
                 >
-                  {o.approved ? "Approved" : "Pending"}
+                  {o.organizerStatus === "approved" ? "Approved" : "Pending"}
                 </span>
-                {!o.approved && (
+                {o.organizerStatus !== "approved" && (
                   <>
                     <button
                       onClick={() => handleApprove(o._id)}

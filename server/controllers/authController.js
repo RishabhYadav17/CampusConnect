@@ -7,7 +7,9 @@ const { welcomeEmail } = require("../utils/emailTemplates");
 // POST /api/auth/register
 const registerUser = async (req, res) => {
   try {
-    const { name, email, password, phone } = req.body;
+    const { name, email, password, phone, role } = req.body;
+
+    console.log(role)
 
     if (!name || !email || !password) {
       return res.status(400).json({ success: false, message: "Name, email, and password are required." });
@@ -18,7 +20,7 @@ const registerUser = async (req, res) => {
       return res.status(409).json({ success: false, message: "Email already registered." });
     }
 
-    const user = await User.create({ name, email, password, phone, role: "user" });
+    const user = await User.create({ name, email, password, phone, role: role=== "organizer" ? "organizer" : "user",  });
 
     // Send welcome email (non-blocking)
     sendEmail({ to: user.email, subject: "Welcome to CampusConnect!", html: welcomeEmail(user.name) });

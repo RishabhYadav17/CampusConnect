@@ -205,7 +205,8 @@ const publishEvent = async (req, res) => {
         subject: `New Event: ${event.title} 🏆`,
         html: newEventNotificationEmail(u.name, event),
       }));
-      sendBulkEmails(emails); // fire and forget
+      await sendBulkEmails(emails); 
+      console.log("📧 Emails sent successfully");
     }
 
     res.status(200).json({ success: true, message: "Event published. Users notified.", event });

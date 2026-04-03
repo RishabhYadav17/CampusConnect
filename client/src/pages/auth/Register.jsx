@@ -438,19 +438,19 @@ export default function Register() {
                           borderRadius: 2,
                           backgroundColor:
                             i <=
-                            Math.min(4, Math.ceil(form.password.length / 3))
+                              Math.min(4, Math.ceil(form.password.length / 3))
                               ? [
-                                  "",
-                                  "#ef4444",
-                                  "#f59e0b",
-                                  "#16a34a",
-                                  "#16a34a",
-                                ][
-                                  Math.min(
-                                    4,
-                                    Math.ceil(form.password.length / 3),
-                                  )
-                                ]
+                                "",
+                                "#ef4444",
+                                "#f59e0b",
+                                "#16a34a",
+                                "#16a34a",
+                              ][
+                              Math.min(
+                                4,
+                                Math.ceil(form.password.length / 3),
+                              )
+                              ]
                               : T.border,
                           transition: "background-color 0.3s",
                         }}

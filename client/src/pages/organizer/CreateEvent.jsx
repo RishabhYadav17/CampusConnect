@@ -1970,24 +1970,62 @@ export default function CreateEvent() {
   };
 
   const submit = async () => {
-    setLoading(true);
-    setError("");
-    try {
-      const fd = new FormData();
-      Object.entries(form).forEach(([k, v]) => {
-        if (v === null) return;
-        if (v instanceof File) fd.append(k, v);
-        else if (typeof v === "object") fd.append(k, JSON.stringify(v));
-        else fd.append(k, v);
-      });
-      await createEvent(fd);
-      navigate("/organizer/dashboard");
-    } catch (err) {
-      setError(getError(err));
-    } finally {
-      setLoading(false);
+  setLoading(true);
+  setError("");
+
+  try {
+    const fd = new FormData();
+
+    // Basic fields
+    fd.append("title", form.title);
+    fd.append("description", form.description);
+    fd.append("category", form.category);
+    fd.append("eventType", form.eventType);
+
+    // Team settings (FIXED keys)
+    fd.append(
+      "teamSettings",
+      JSON.stringify({
+        minMembers: form.teamSettings.min,
+        maxMembers: form.teamSettings.max,
+      })
+    );
+
+    // Venue
+    fd.append("venue", JSON.stringify(form.venue));
+
+    // Dates
+    fd.append("startDate", form.startDate);
+    fd.append("endDate", form.endDate);
+
+    fd.append("registrationDeadline", form.deadline);
+    fd.append("registrationFee", Number(form.fee));
+    fd.append("isFree", isFree);
+
+    // Other fields
+    fd.append("eligibility", form.eligibility);
+    fd.append("rules", form.rules);
+
+    // Prizes
+    fd.append("prizes", JSON.stringify(form.prizes));
+
+    // Image
+    if (form.image) {
+      fd.append("banner", form.image);
     }
-  };
+
+    // API call
+    await createEvent(fd);
+
+    // Redirect
+    navigate("/organizer/dashboard");
+
+  } catch (err) {
+    setError(getError(err));
+  } finally {
+    setLoading(false);
+  }
+};
 
   return (
     <div

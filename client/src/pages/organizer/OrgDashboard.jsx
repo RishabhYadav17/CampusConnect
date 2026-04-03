@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import axiosInstance from "../../utils/axiosInstance.js";
+import { getMyEvents } from "./../../services/eventService.js"
 
 /* ══════════════════════════════════════
    MOCK DATA — delete when backend ready
@@ -191,11 +192,11 @@ const T = {
 const getInitials = (str) =>
   str
     ? str
-        .split(" ")
-        .map((w) => w[0])
-        .join("")
-        .toUpperCase()
-        .slice(0, 2)
+      .split(" ")
+      .map((w) => w[0])
+      .join("")
+      .toUpperCase()
+      .slice(0, 2)
     : "OG";
 
 /* ── Badge ── */
@@ -1281,10 +1282,10 @@ function EventPanel({ event, onClose, onDeclareResults }) {
                       background:
                         i < 3
                           ? [
-                              "linear-gradient(135deg,#fbbf24,#d97706)",
-                              "linear-gradient(135deg,#cbd5e1,#94a3b8)",
-                              "linear-gradient(135deg,#fb923c,#ea580c)",
-                            ][i]
+                            "linear-gradient(135deg,#fbbf24,#d97706)",
+                            "linear-gradient(135deg,#cbd5e1,#94a3b8)",
+                            "linear-gradient(135deg,#fb923c,#ea580c)",
+                          ][i]
                           : "linear-gradient(135deg,#e2e8f0,#cbd5e1)",
                       display: "flex",
                       alignItems: "center",
@@ -1429,18 +1430,20 @@ export default function OrgDashboard() {
   const [search, setSearch] = useState("");
 
   useEffect(() => {
-    /* MOCK — replace with real API when backend ready */
-    setTimeout(() => {
-      setEvents(MOCK_EVENTS);
-      setLoading(false);
-    }, 300);
-    /*
-    Real API:
-    getMyEvents()
-      .then((res) => setEvents(res.data?.events || res.data || []))
-      .catch(() => {})
-      .finally(() => setLoading(false))
-    */
+    const fetchEvents = async () => {
+      try {
+        const res = await getMyEvents();
+        console.log("API RESPONSE:", res.data);
+
+        setEvents(res.data.events || []);
+      } catch (err) {
+        console.error("Error fetching events:", err);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchEvents();
   }, []);
 
   const totalRegs = events.reduce(
@@ -1451,7 +1454,7 @@ export default function OrgDashboard() {
     (s, e) =>
       s +
       (e.registrations?.filter((r) => r.status === "confirmed").length || 0) *
-        (e.fee || 0),
+      (e.fee || 0),
     0,
   );
   const published = events.filter((e) => e.published).length;
@@ -1894,9 +1897,9 @@ export default function OrgDashboard() {
                     }}
                     onClick={() => setSelected(event)}
                   >
-                    {event.image ? (
+                    {event.banner ? (
                       <img
-                        src={event.image}
+                        src={event.banner}
                         alt={event.title}
                         style={{
                           width: "100%",
@@ -2184,9 +2187,10 @@ export default function OrgDashboard() {
                           ✏️
                         </button>
 
-                        {!event.published && !event.cancelled && (
+                        {event.status === "draft" && (
                           <button
                             onClick={() => handlePublish(event._id)}
+                            disabled={event.approvalStatus !== "approved"}
                             style={{
                               padding: "9px 12px",
                               borderRadius: 10,
@@ -2195,10 +2199,15 @@ export default function OrgDashboard() {
                               color: T.blue,
                               fontSize: "0.85rem",
                               fontWeight: 700,
-                              cursor: "pointer",
+                              cursor: event.approvalStatus !== "approved" ? "not-allowed" : "pointer",
+                              opacity: event.approvalStatus !== "approved" ? 0.5 : 1,
                               transition: "all 0.2s",
                             }}
-                            title="Publish Event"
+                            title={
+                              event.approvalStatus !== "approved"
+                                ? "Waiting for admin approval"
+                                : "Publish Event"
+                            }
                           >
                             🚀
                           </button>
