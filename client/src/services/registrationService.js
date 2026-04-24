@@ -9,3 +9,7 @@ export const getEventParticipants = (eventId) =>
   axiosInstance.get(`/registrations/event/${eventId}`);
 export const cancelRegistration = (id) =>
   axiosInstance.delete(`/registrations/${id}`);
+export const getEventRegistrations = async (eventId) => {
+  const res = await axiosInstance.get(`/registrations/event/${eventId}`);
+  return res;
+};

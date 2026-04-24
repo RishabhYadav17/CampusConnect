@@ -47,6 +47,7 @@ const declareResult = async (req, res) => {
       entries: parsedEntries,
       summary: summary || null,
       mediaLinks: parsedMediaLinks || [],
+      isPublished: true,
     });
 
     // Mark event as result declared and completed

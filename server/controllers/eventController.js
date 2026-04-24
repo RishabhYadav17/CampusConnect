@@ -185,36 +185,57 @@ const deleteEvent = async (req, res) => {
 const publishEvent = async (req, res) => {
   try {
     const event = await Event.findById(req.params.id);
-    if (!event) return res.status(404).json({ success: false, message: "Event not found." });
+    if (!event) {
+      return res.status(404).json({ success: false, message: "Event not found." });
+    }
 
     if (event.organizer.toString() !== req.user._id.toString()) {
       return res.status(403).json({ success: false, message: "Not authorized." });
     }
+
     if (event.approvalStatus !== "approved") {
-      return res.status(400).json({ success: false, message: "Event must be approved by admin before publishing." });
+      return res.status(400).json({
+        success: false,
+        message: "Event must be approved before publishing.",
+      });
     }
 
+    // ✅ IMPORTANT FIX
+    if (event.status === "published") {
+      return res.status(400).json({
+        success: false,
+        message: "Event already published",
+      });
+    }
+
+    // Update first
     event.status = "published";
     await event.save();
 
-    // Notify all active users about the new event
+    // Send emails ONCE
     const users = await User.find({ role: "user", isActive: true }).select("email name");
+
     if (users.length > 0) {
       const emails = users.map((u) => ({
         to: u.email,
         subject: `New Event: ${event.title} 🏆`,
         html: newEventNotificationEmail(u.name, event),
       }));
-      await sendBulkEmails(emails); 
+
+      await sendBulkEmails(emails);
       console.log("📧 Emails sent successfully");
     }
 
-    res.status(200).json({ success: true, message: "Event published. Users notified.", event });
+    res.status(200).json({
+      success: true,
+      message: "Event published. Users notified.",
+      event,
+    });
+
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
 };
-
 // ── Get My Events (Organizer) ─────────────────────────────────────────────────
 // GET /api/events/my-events
 const getMyEvents = async (req, res) => {
