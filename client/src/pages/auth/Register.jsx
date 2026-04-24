@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
-import { registerUser } from "../../services/authService.js";
+import { registerUser, registerOrganizer } from "../../services/authService.js";
 import { getError } from "../../utils/helpers.js";
 
 const T = {
@@ -107,7 +107,6 @@ function Input({ icon, ...p }) {
 }
 
 export default function Register() {
-  const { login } = useAuth();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
@@ -127,17 +126,27 @@ export default function Register() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!form.role) {
+      return setError("Please select a role (Student or Organizer)");
+    }
     if (form.password.length < 6)
       return setError("Password must be at least 6 characters.");
     if (!/^\d{10}$/.test(form.phone))
       return setError("Please enter a valid 10-digit phone number.");
     setLoading(true);
     try {
-      const res = await registerUser(form);
-      const { token, user } = res.data;
-      login(token, user);
-      if (user.role === "organizer") navigate("/organizer/dashboard");
-      else navigate("/home");
+      let res;
+      if (form.role === "organizer") {
+        res = await registerOrganizer(form);
+        // Organizer needs admin approval first — show message, don't login yet
+        navigate("/login", { state: { message: "Registration submitted! Await admin approval before logging in." } });
+        return;
+      } else {
+        res = await registerUser(form);
+        const { token, user } = res.data;
+        login(token, user);
+        navigate("/home");
+      }
     } catch (err) {
       setError(getError(err));
     } finally {

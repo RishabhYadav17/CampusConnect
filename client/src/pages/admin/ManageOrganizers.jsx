@@ -1,122 +1,174 @@
+import AdminLayout from "../../components/admin/AdminLayout";
 import React, { useEffect, useState } from "react";
 import axiosInstance from "../../utils/axiosInstance.js";
 import { getError } from "../../utils/helpers.js";
 import Loader from "../../components/common/Loader.jsx";
 
 export default function ManageOrganizers() {
-  const [organizers, setOrganizers] = useState([]);
+  const [pending, setPending] = useState([]);
+  const [approved, setApproved] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
 
   useEffect(() => {
-    axiosInstance
-      .get("/admin/organizers/pending")
-      .then((res) => {
-        setOrganizers(res.data?.organizers || res.data || []);
-      })
-      .catch((err) => setError(getError(err)))
-      .finally(() => setLoading(false));
+    fetchData();
   }, []);
-const handleApprove = async (id) => {
-  try {
-    await axiosInstance.put(`/admin/organizers/${id}/approve`);
 
-    // remove from list after approve (since it's no longer pending)
-    setOrganizers((prev) => prev.filter((o) => o._id !== id));
-  } catch (err) {
-    alert(getError(err));
-  }
-};
+  
+  const fetchData = async () => {
+    try {
+      const [pendingRes, allRes] = await Promise.all([
+        axiosInstance.get("/admin/organizers/pending"),
+        axiosInstance.get("/admin/users?role=organizer"),
+      ]);
 
-const handleReject = async (id) => {
-  try {
-    await axiosInstance.put(`/admin/organizers/${id}/reject`);
+      setPending(pendingRes.data?.organizers || []);
 
-    setOrganizers((prev) => prev.filter((o) => o._id !== id));
-  } catch (err) {
-    alert(getError(err));
-  }
-};
+      const approvedList = (allRes.data?.users || []).filter(
+        (o) => o.organizerStatus === "approved",
+      );
+
+      setApproved(approvedList);
+    } catch (err) {
+      alert(getError(err));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleApprove = async (id) => {
+    try {
+      await axiosInstance.put(`/admin/organizers/${id}/approve`);
+      fetchData();
+    } catch (err) {
+      alert(getError(err));
+    }
+  };
+
+  const handleReject = async (id) => {
+    try {
+      await axiosInstance.put(`/admin/organizers/${id}/reject`, {
+        reason: "Not valid",
+      });
+      fetchData();
+    } catch (err) {
+      alert(getError(err));
+    }
+  };
 
   if (loading) return <Loader />;
 
   return (
-    <div className="min-h-screen pt-24 px-6 pb-16 max-w-6xl mx-auto">
-      <div className="mb-10">
-        <span className="section-label">Admin</span>
-        <h1 className="text-4xl mt-2" style={{ color: "#fdfaf4" }}>
-          Manage Organizers
-        </h1>
-      </div>
-
-      {error && (
-        <div
-          className="rounded-xl p-4 text-sm mb-6"
-          style={{
-            backgroundColor: "rgba(239,68,68,0.1)",
-            color: "#f87171",
-            border: "1px solid rgba(239,68,68,0.2)",
-          }}
-        >
-          {error}
+    <AdminLayout>
+      <div className="max-w-7xl mx-auto bg-gray-50 min-h-screen">
+        {/* HEADER */}
+        <div className="mb-10">
+          <p className="text-xs font-semibold text-green-600 uppercase">
+            Admin
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight text-gray-900 leading-tight">
+            Manage Organizers
+          </h1>
+          <p className="text-gray-500 mt-1">
+            Approve or manage organizer accounts
+          </p>
         </div>
-      )}
 
-      <div className="flex flex-col gap-4">
-        {organizers.length === 0 ? (
-          <div
-            className="card text-center py-16"
-            style={{ color: "#ede0c4", opacity: 0.4 }}
-          >
-            <p className="text-4xl mb-4">🏫</p>
-            <p>No organizers found.</p>
+        {/* 🔴 PENDING ORGANIZERS */}
+        <div className="bg-white rounded-3xl shadow-md border border-gray-100 mb-8 overflow-hidden">
+          <div className="px-6 py-4 border-b flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Pending Approvals
+            </h2>
+            <span className="text-sm text-gray-500">
+              {pending.length} pending
+            </span>
           </div>
-        ) : (
-          organizers.map((o) => (
-            <div
-              key={o._id}
-              className="card flex items-center justify-between gap-4"
-            >
-              <div>
-                <p className="font-medium mb-1" style={{ color: "#fdfaf4" }}>
-                  {o.name}
-                </p>
-                <p
-                  className="text-sm"
-                  style={{ color: "#ede0c4", opacity: 0.55 }}
+
+          <div className="divide-y">
+            {pending.length === 0 ? (
+              <p className="text-center py-6 text-gray-400">
+                No pending organizers 🚀
+              </p>
+            ) : (
+              pending.map((o) => (
+                <div
+                  key={o._id}
+                  className="flex items-center justify-between px-6 py-5 hover:bg-gray-50 transition"
                 >
-                  {o.email}
-                </p>
-              </div>
-              <div className="flex items-center gap-3">
-                <span
-                  className={`badge ${o.organizerStatus === "approved" ? "badge-green" : "badge-gold"}`}
-                >
-                  {o.organizerStatus === "approved" ? "Approved" : "Pending"}
-                </span>
-                {o.organizerStatus !== "approved" && (
-                  <>
+                  <div className="flex items-center gap-4">
+                    <div className="w-11 h-11 rounded-xl bg-yellow-100 text-yellow-600 flex items-center justify-center font-bold">
+                      {o.name?.charAt(0).toUpperCase()}
+                    </div>
+
+                    <div>
+                      <p className="font-semibold text-gray-900">{o.name}</p>
+                      <p className="text-sm text-gray-500">{o.email}</p>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-3">
                     <button
                       onClick={() => handleApprove(o._id)}
-                      className="btn-primary text-xs"
-                      style={{ padding: "6px 14px" }}
+                      className="px-4 py-1.5 text-sm rounded-lg bg-green-600 text-white hover:bg-green-700"
                     >
                       Approve
                     </button>
+
                     <button
                       onClick={() => handleReject(o._id)}
-                      className="btn-danger text-xs"
-                      style={{ padding: "6px 14px" }}
+                      className="px-4 py-1.5 text-sm rounded-lg bg-red-100 text-red-600 hover:bg-red-200"
                     >
                       Reject
                     </button>
-                  </>
-                )}
-              </div>
-            </div>
-          ))
-        )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* 🟢 APPROVED ORGANIZERS */}
+        <div className="bg-white rounded-3xl shadow-md border border-gray-100 overflow-hidden">
+          <div className="px-6 py-4 border-b flex justify-between items-center">
+            <h2 className="text-lg font-semibold text-gray-900">
+              Approved Organizers
+            </h2>
+            <span className="text-sm text-gray-500">
+              {approved.length} total
+            </span>
+          </div>
+
+          <div className="divide-y">
+            {approved.length === 0 ? (
+              <p className="text-center py-6 text-gray-400">
+                No approved organizers
+              </p>
+            ) : (
+              approved.map((o) => (
+                <div
+                  key={o._id}
+                  className="flex items-center justify-between px-6 py-5 hover:bg-gray-50 transition"
+                >
+                  <div className="flex items-center gap-4">
+                    <div className="w-11 h-11 rounded-xl bg-green-100 text-green-600 flex items-center justify-center font-bold">
+                      {o.name?.charAt(0).toUpperCase()}
+                    </div>
+
+                    <div>
+                      <p className="font-semibold text-gray-900">{o.name}</p>
+                      <p className="text-sm text-gray-500">{o.email}</p>
+                    </div>
+                  </div>
+
+                  <span className="text-xs px-3 py-1 rounded-full bg-green-100 text-green-700">
+                    Approved
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
       </div>
-    </div>
+    </AdminLayout>
   );
 }

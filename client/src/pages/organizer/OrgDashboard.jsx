@@ -1457,7 +1457,7 @@ export default function OrgDashboard() {
       (e.fee || 0),
     0,
   );
-  const published = events.filter((e) => e.published).length;
+  const published = events.filter((e) => e.status==="published").length;
 
   const filtered = events.filter((e) => {
     const matchSearch =
@@ -1465,8 +1465,8 @@ export default function OrgDashboard() {
       (e.category && e.category.toLowerCase().includes(search.toLowerCase()));
     const matchFilter =
       filter === "all" ||
-      (filter === "published" && e.published) ||
-      (filter === "draft" && !e.published) ||
+      (filter === "published" && e.status==="published") ||
+      (filter === "draft" && !e.status!=="published") ||
       (filter === "free" && !e.fee) ||
       (filter === "paid" && e.fee > 0);
     return matchSearch && matchFilter;
@@ -1505,11 +1505,19 @@ export default function OrgDashboard() {
     setConfirmModal(null);
   };
 
-  const handlePublish = (id) => {
-    setEvents((p) =>
-      p.map((e) => (e._id === id ? { ...e, published: true } : e)),
+const handlePublish = async (id) => {
+  try {
+    await axiosInstance.put(`/events/${id}/publish`);
+
+    setEvents((prev) =>
+      prev.map((e) =>
+        e._id === id ? { ...e, status: "published" } : e
+      )
     );
-  };
+  } catch (err) {
+    console.error(err);
+  }
+};
 
   if (loading)
     return (
@@ -1931,8 +1939,8 @@ export default function OrgDashboard() {
                       }}
                     />
                     <div style={{ position: "absolute", top: 10, right: 10 }}>
-                      <Badge color={event.published ? "green" : "amber"}>
-                        {event.published ? "Live" : "Draft"}
+                      <Badge color={event.status==="published" ? "green" : "amber"}>
+                        {event.status==="published "? "Live" : "Draft"}
                       </Badge>
                     </div>
                     <div style={{ position: "absolute", top: 10, left: 10 }}>
