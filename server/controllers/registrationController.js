@@ -3,6 +3,7 @@ const Event = require("../models/Event");
 const { sendEmail } = require("../utils/sendEmail");
 const { registrationCancelledEmail } = require("../utils/emailTemplates");
 
+
 // ── Register for Event ────────────────────────────────────────────────────────
 // POST /api/registrations
 const registerForEvent = async (req, res) => {
@@ -31,12 +32,23 @@ const registerForEvent = async (req, res) => {
     }
 
     // Check if already registered
-    const existing = await Registration.findOne({ event: eventId, registeredBy: req.user._id });
-    if (existing) {
-      return res.status(409).json({ success: false, message: "You have already registered for this event." });
-    }
+   const mongoose = require("mongoose");
 
-    // Validate team registration
+const existing = await Registration.findOne({
+  event: eventId,
+  registeredBy: req.user._id,
+  status: { $in: ["pending", "confirmed"] }
+});
+if (existing) {
+  return res.status(409).json({
+    success: false,
+    message: "You have already registered for this event.",
+  });
+}
+    // Parse objects if sent as strings
+    const parsedParticipantInfo = typeof participantInfo === "string" ? JSON.parse(participantInfo) : participantInfo;
+    const parsedTeamMembers     = typeof teamMembers     === "string" ? JSON.parse(teamMembers)     : teamMembers;
+
     if (registrationType === "team") {
       if (!["team", "both"].includes(event.eventType)) {
         return res.status(400).json({ success: false, message: "This event does not support team registration." });
@@ -44,17 +56,29 @@ const registerForEvent = async (req, res) => {
       if (!teamName) {
         return res.status(400).json({ success: false, message: "Team name is required for team registration." });
       }
-      if (!teamMembers || teamMembers.length < event.teamSettings.minMembers - 1) {
+      if (!parsedTeamMembers || !Array.isArray(parsedTeamMembers)) {
+        return res.status(400).json({ success: false, message: "Team members are required and must be an array." });
+      }
+      if (parsedTeamMembers.length < event.teamSettings.minMembers) {
         return res.status(400).json({
           success: false,
-          message: `Team must have at least ${event.teamSettings.minMembers} members (including you).`,
+          message: `Team must have at least ${event.teamSettings.minMembers} members.`,
         });
       }
-      if (teamMembers.length > event.teamSettings.maxMembers - 1) {
+      if (parsedTeamMembers.length > event.teamSettings.maxMembers) {
         return res.status(400).json({
           success: false,
           message: `Team cannot exceed ${event.teamSettings.maxMembers} members.`,
         });
+      }
+      for (let i = 0; i < parsedTeamMembers.length; i++) {
+        const m = parsedTeamMembers[i];
+        if (!m.name || !m.email || !m.phone || !m.rollNumber || !m.college) {
+          return res.status(400).json({
+            success: false,
+            message: `Member ${i + 1} is missing required fields.`,
+          });
+        }
       }
     }
 
@@ -62,9 +86,17 @@ const registerForEvent = async (req, res) => {
       return res.status(400).json({ success: false, message: "This event does not support solo registration." });
     }
 
-    // Parse objects if sent as strings
-    const parsedParticipantInfo = typeof participantInfo === "string" ? JSON.parse(participantInfo) : participantInfo;
-    const parsedTeamMembers     = typeof teamMembers     === "string" ? JSON.parse(teamMembers)     : teamMembers;
+    const incrementBy = registrationType === "team" ? parsedTeamMembers.length : 1;
+
+    if (event.maxParticipants && (event.currentParticipants + incrementBy > event.maxParticipants)) {
+      const availableSpots = event.maxParticipants - event.currentParticipants;
+      return res.status(400).json({
+        success: false,
+        message: availableSpots > 0 
+          ? `Event only has ${availableSpots} spots left. The team is too large.` 
+          : "Event is entirely full.",
+      });
+    }
 
     // Create registration
     const registration = await Registration.create({
@@ -75,40 +107,41 @@ const registerForEvent = async (req, res) => {
       teamName: registrationType === "team" ? teamName : null,
       teamMembers: registrationType === "team" ? parsedTeamMembers : [],
       paymentStatus: event.isFree ? "completed" : "pending",
-      status: event.isFree ? "confirmed" : "pending",
+      status: "confirmed", // As per user request, directly confirm without organizer approval
     });
 
     // Increment participant count
-    await Event.findByIdAndUpdate(eventId, { $inc: { currentParticipants: 1 } });
-
-    // If free event → confirm immediately and send email
-    if (event.isFree) {
-      const populated = await Registration.findById(registration._id).populate("event");
-      sendEmail({
-        to: req.user.email,
-        subject: `Registration Confirmed — ${event.title}`,
-        html: require("../utils/emailTemplates").registrationConfirmationEmail(
-          req.user.name,
-          event,
-          registration.ticketId,
-          registrationType,
-          teamName
-        ),
-      });
-    }
+    await Event.findByIdAndUpdate(eventId, {
+      $inc: { currentParticipants: incrementBy },
+    });
+    // Send confirmation email unconditionally
+    const populated = await Registration.findById(registration._id).populate("event");
+    sendEmail({
+      to: req.user.email,
+      subject: `Registration Confirmed — ${event.title}`,
+      html: require("../utils/emailTemplates").registrationConfirmationEmail(
+        req.user.name,
+        event,
+        registration.ticketId,
+        registrationType,
+        teamName
+      ),
+    });
 
     await registration.populate("event", "title category venue startDate isFree registrationFee");
 
     res.status(201).json({
       success: true,
-      message: event.isFree
-        ? "Registration confirmed! Check your email for your ticket."
-        : "Registration initiated. Complete payment to confirm.",
+      message: "Registration confirmed! Check your email for your ticket.",
       registration,
     });
   } catch (error) {
     if (error.code === 11000) {
-      return res.status(409).json({ success: false, message: "You have already registered for this event." });
+      if (error.keyPattern && error.keyPattern.event && error.keyPattern.registeredBy) {
+        return res.status(409).json({ success: false, message: "You have already registered for this event." });
+      } else {
+        return res.status(500).json({ success: false, message: "Database unique constraint violation: " + JSON.stringify(error.keyPattern) });
+      }
     }
     res.status(500).json({ success: false, message: error.message });
   }
@@ -223,8 +256,9 @@ const cancelRegistration = async (req, res) => {
     registration.status = "cancelled";
     await registration.save();
 
-    // Decrement seat count
-    await Event.findByIdAndUpdate(registration.event._id, { $inc: { currentParticipants: -1 } });
+    // Decrement seat count accurately
+    const decrementBy = registration.registrationType === "team" ? registration.teamMembers.length : 1;
+    await Event.findByIdAndUpdate(registration.event._id, { $inc: { currentParticipants: -decrementBy } });
 
     // Notify user
     sendEmail({
@@ -252,7 +286,27 @@ const updateRegistrationNotes = async (req, res) => {
     }
 
     if (notes !== undefined)  registration.notes  = notes;
-    if (status !== undefined) registration.status = status;
+
+    if (status !== undefined && status !== registration.status) {
+      const oldStatus = registration.status;
+      registration.status = status;
+
+      const activeStatuses = ["pending", "confirmed"];
+      const inactiveStatuses = ["cancelled", "disqualified"];
+
+      const wasActive = activeStatuses.includes(oldStatus);
+      const isNowActive = activeStatuses.includes(status);
+
+      if (wasActive && inactiveStatuses.includes(status)) {
+        // Decrement seat count
+        const decrementBy = registration.registrationType === "team" ? registration.teamMembers.length : 1;
+        await Event.findByIdAndUpdate(registration.event._id, { $inc: { currentParticipants: -decrementBy } });
+      } else if (inactiveStatuses.includes(oldStatus) && isNowActive) {
+        // Increment seat count
+        const incrementBy = registration.registrationType === "team" ? registration.teamMembers.length : 1;
+        await Event.findByIdAndUpdate(registration.event._id, { $inc: { currentParticipants: incrementBy } });
+      }
+    }
 
     await registration.save();
     res.status(200).json({ success: true, message: "Registration updated.", registration });

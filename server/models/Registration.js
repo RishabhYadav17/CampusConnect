@@ -2,7 +2,7 @@ const mongoose = require("mongoose");
 
 const teamMemberSchema = new mongoose.Schema({
   name: { type: String, required: true, trim: true },
-  email: { type: String, required: true, trim: true, lowercase: true },
+  email: { type: String, required: true, trim: true, lowercase: true, match: [/^\S+@\S+\.\S+$/, "Invalid email"]},
   phone: { type: String, trim: true },
   rollNumber: { type: String, trim: true },
   college: { type: String, trim: true },
@@ -62,8 +62,7 @@ const registrationSchema = new mongoose.Schema(
     ticketId: {
       type: String,
       unique: true,
-      sparse: true, // allow null (assigned on confirmation)
-      default: null,
+      sparse: true, // allow undefined (assigned on confirmation)
     },
     checkedIn: {
       type: Boolean,

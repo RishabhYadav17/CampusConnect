@@ -24,7 +24,7 @@ const T = {
 const EMPTY_MEMBER = {
   name: "",
   college: "",
-  rollNo: "",
+  rollNumber: "",
   email: "",
   phone: "",
 };
@@ -355,8 +355,8 @@ function MemberCard({ member, index, onChange, onRemove, canRemove, isFirst }) {
             <Input
               icon="🎫"
               placeholder="e.g. 22BCS101"
-              value={member.rollNo}
-              onChange={(e) => onChange("rollNo", e.target.value)}
+              value={member.rollNumber}
+              onChange={(e) => onChange("rollNumber", e.target.value)}
             />
           </div>
           <div>
@@ -398,7 +398,7 @@ export default function EventRegistration() {
   // Solo form
   const [solo, setSolo] = useState({
     college: "",
-    rollNo: "",
+    rollNumber: "",
     email: user?.email || "",
     phone: "",
   });
@@ -443,7 +443,7 @@ export default function EventRegistration() {
     if (regType === "solo") {
       if (!solo.college.trim())
         return setError("Please enter your college name.") || false;
-      if (!solo.rollNo.trim())
+      if (!solo.rollNumber.trim())
         return setError("Please enter your roll number.") || false;
       if (!solo.email.trim())
         return setError("Please enter your email.") || false;
@@ -461,7 +461,7 @@ export default function EventRegistration() {
           return setError(`Member ${i + 1}: Name is required.`) || false;
         if (!m.college.trim())
           return setError(`Member ${i + 1}: College is required.`) || false;
-        if (!m.rollNo.trim())
+        if (!m.rollNumber.trim())
           return setError(`Member ${i + 1}: Roll number is required.`) || false;
         if (!m.email.trim())
           return setError(`Member ${i + 1}: Email is required.`) || false;
@@ -1329,9 +1329,9 @@ export default function EventRegistration() {
                         <Input
                           icon="🎫"
                           placeholder="e.g. 22BCS101"
-                          value={solo.rollNo}
+                          value={solo.rollNumber}
                           onChange={(e) =>
-                            setSolo((p) => ({ ...p, rollNo: e.target.value }))
+                            setSolo((p) => ({ ...p, rollNumber: e.target.value }))
                           }
                         />
                       </div>
@@ -1889,7 +1889,7 @@ export default function EventRegistration() {
                               whiteSpace: "nowrap",
                             }}
                           >
-                            {m.college} · {m.rollNo}
+                            {m.college} · {m.rollNumber}
                           </p>
                         </div>
                       </div>
