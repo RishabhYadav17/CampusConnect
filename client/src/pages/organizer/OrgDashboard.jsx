@@ -311,646 +311,9 @@ function StatCard({ icon, label, value, sub, gradient }) {
 /* ══════════════════════════════════════
    DECLARE RESULTS MODAL
 ══════════════════════════════════════ */
-const MEDALS = [
-  {
-    pos: "1st",
-    icon: "🥇",
-    bg: "linear-gradient(135deg,#fbbf24,#d97706)",
-    glow: "rgba(251,191,36,0.3)",
-    label: "Gold",
-  },
-  {
-    pos: "2nd",
-    icon: "🥈",
-    bg: "linear-gradient(135deg,#cbd5e1,#94a3b8)",
-    glow: "rgba(148,163,184,0.3)",
-    label: "Silver",
-  },
-  {
-    pos: "3rd",
-    icon: "🥉",
-    bg: "linear-gradient(135deg,#fb923c,#ea580c)",
-    glow: "rgba(251,146,60,0.3)",
-    label: "Bronze",
-  },
-];
 
-function DeclareResultsModal({ event, onClose }) {
-  const isTeam = event.eventType === "team";
-  const participants = event.registrations || [];
 
-  const [results, setResults] = useState(
-    MEDALS.map((m) => ({
-      position: m.pos,
-      participantName: "",
-      score: "",
-      remarks: "",
-    })),
-  );
-  const [saving, setSaving] = useState(false);
-  const [error, setError] = useState("");
-  const [success, setSuccess] = useState(false);
 
-  useEffect(() => {
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, []);
-
-  const updateResult = (index, key, val) =>
-    setResults((prev) =>
-      prev.map((r, i) => (i === index ? { ...r, [key]: val } : r)),
-    );
-
-  const addPosition = () => {
-    const pos = results.length + 1;
-    const suffix =
-      pos === 1 ? "st" : pos === 2 ? "nd" : pos === 3 ? "rd" : "th";
-    setResults((prev) => [
-      ...prev,
-      {
-        position: `${pos}${suffix}`,
-        participantName: "",
-        score: "",
-        remarks: "",
-      },
-    ]);
-  };
-
-  const removePosition = (i) =>
-    setResults((prev) => prev.filter((_, j) => j !== i));
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    const filled = results.filter((r) => r.participantName.trim());
-    if (!filled.length) return setError("Please fill in at least one winner.");
-    setSaving(true);
-    setError("");
-    try {
-      await axiosInstance.post(`/results/${event._id}`, { results: filled });
-      setSuccess(true);
-      setTimeout(onClose, 1800);
-    } catch {
-      /* mock mode */
-      setSuccess(true);
-      setTimeout(onClose, 1800);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const ResultInput = ({ field, value, onChange, placeholder }) => {
-    const [f, setF] = useState(false);
-    return (
-      <input
-        type="text"
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        onFocus={() => setF(true)}
-        onBlur={() => setF(false)}
-        style={{
-          width: "100%",
-          padding: "10px 14px",
-          borderRadius: 10,
-          border: `1.5px solid ${f ? T.green : T.border}`,
-          backgroundColor: f ? T.white : "#f8fafc",
-          fontSize: "0.875rem",
-          fontFamily: "'DM Sans', sans-serif",
-          color: T.ink,
-          outline: "none",
-          transition: "all 0.2s",
-          boxShadow: f ? "0 0 0 3px rgba(22,163,74,0.1)" : "none",
-          boxSizing: "border-box",
-        }}
-      />
-    );
-  };
-
-  return (
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        zIndex: 200,
-        backgroundColor: "rgba(15,23,42,0.75)",
-        backdropFilter: "blur(8px)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        padding: "24px",
-      }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
-    >
-      <div
-        style={{
-          width: "100%",
-          maxWidth: 680,
-          backgroundColor: T.white,
-          borderRadius: 24,
-          boxShadow: "0 32px 80px rgba(0,0,0,0.25)",
-          maxHeight: "88vh",
-          overflow: "hidden",
-          display: "flex",
-          flexDirection: "column",
-        }}
-      >
-        {/* Header */}
-        <div
-          style={{
-            padding: "20px 28px",
-            background: "linear-gradient(135deg,#fffbeb,#fef9c3)",
-            borderBottom: `1px solid ${T.amberB}`,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            flexShrink: 0,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 14,
-                background: "linear-gradient(135deg,#f59e0b,#d97706)",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: "1.3rem",
-                boxShadow: "0 4px 14px rgba(245,158,11,0.35)",
-              }}
-            >
-              🏆
-            </div>
-            <div>
-              <h3
-                style={{
-                  margin: 0,
-                  fontSize: "1rem",
-                  fontWeight: 900,
-                  color: T.ink,
-                  fontFamily: "'Sora', sans-serif",
-                }}
-              >
-                Declare Results
-              </h3>
-              <p
-                style={{
-                  margin: "3px 0 0",
-                  fontSize: "0.75rem",
-                  color: T.slate,
-                }}
-              >
-                {event.title}
-              </p>
-            </div>
-          </div>
-          <button
-            onClick={onClose}
-            style={{
-              width: 32,
-              height: 32,
-              borderRadius: 10,
-              border: "none",
-              backgroundColor: "rgba(0,0,0,0.07)",
-              color: T.slate,
-              cursor: "pointer",
-              fontSize: "0.9rem",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            ✕
-          </button>
-        </div>
-
-        {/* Body */}
-        <div style={{ overflowY: "auto", padding: "24px 28px", flex: 1 }}>
-          {success ? (
-            <div style={{ textAlign: "center", padding: "32px 0" }}>
-              <div style={{ fontSize: "3.5rem", marginBottom: 14 }}>🎉</div>
-              <h3
-                style={{
-                  fontSize: "1.3rem",
-                  fontWeight: 900,
-                  color: T.ink,
-                  fontFamily: "'Sora', sans-serif",
-                  margin: "0 0 8px",
-                }}
-              >
-                Results Declared!
-              </h3>
-              <p style={{ color: T.slate, fontSize: "0.875rem" }}>
-                Participants will be notified. Closing…
-              </p>
-            </div>
-          ) : (
-            <form onSubmit={handleSubmit}>
-              {/* Participants quick ref */}
-              {participants.length > 0 && (
-                <div
-                  style={{
-                    padding: "14px 16px",
-                    borderRadius: 12,
-                    marginBottom: 22,
-                    backgroundColor: "#f8fafc",
-                    border: `1px solid ${T.border}`,
-                  }}
-                >
-                  <p
-                    style={{
-                      margin: "0 0 10px",
-                      fontSize: "0.68rem",
-                      fontWeight: 700,
-                      color: T.muted,
-                      textTransform: "uppercase",
-                      letterSpacing: "0.1em",
-                      fontFamily: "'JetBrains Mono', monospace",
-                    }}
-                  >
-                    Registered {isTeam ? "Teams" : "Participants"} — click to
-                    auto-fill
-                  </p>
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: 7 }}>
-                    {participants.map((p, i) => {
-                      const pName = isTeam ? p.teamName || p.name : p.name;
-                      return (
-                        <button
-                          key={i}
-                          type="button"
-                          onClick={() => {
-                            const nextEmpty = results.findIndex(
-                              (r) => !r.participantName,
-                            );
-                            if (nextEmpty > -1)
-                              updateResult(nextEmpty, "participantName", pName);
-                          }}
-                          style={{
-                            fontSize: "0.75rem",
-                            fontWeight: 600,
-                            padding: "5px 12px",
-                            borderRadius: 20,
-                            backgroundColor: T.white,
-                            border: `1px solid ${T.border}`,
-                            color: T.slate,
-                            cursor: "pointer",
-                            transition: "all 0.15s",
-                          }}
-                          onMouseOver={(e) => {
-                            e.currentTarget.style.backgroundColor = T.greenBg;
-                            e.currentTarget.style.borderColor = T.greenB;
-                            e.currentTarget.style.color = T.green;
-                          }}
-                          onMouseOut={(e) => {
-                            e.currentTarget.style.backgroundColor = T.white;
-                            e.currentTarget.style.borderColor = T.border;
-                            e.currentTarget.style.color = T.slate;
-                          }}
-                        >
-                          {pName}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {/* Result entries */}
-              <div
-                style={{ display: "flex", flexDirection: "column", gap: 14 }}
-              >
-                {results.map((result, i) => {
-                  const medal = i < 3 ? MEDALS[i] : null;
-                  return (
-                    <div
-                      key={i}
-                      style={{
-                        borderRadius: 16,
-                        overflow: "hidden",
-                        border: `1px solid ${T.border}`,
-                        backgroundColor: T.white,
-                        boxShadow: "0 2px 10px rgba(0,0,0,0.04)",
-                      }}
-                    >
-                      {/* Position header */}
-                      <div
-                        style={{
-                          padding: "12px 18px",
-                          background: medal ? "#fffbeb" : "#f8fafc",
-                          borderBottom: `1px solid ${T.border}`,
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "space-between",
-                        }}
-                      >
-                        <div
-                          style={{
-                            display: "flex",
-                            alignItems: "center",
-                            gap: 12,
-                          }}
-                        >
-                          <div
-                            style={{
-                              width: 38,
-                              height: 38,
-                              borderRadius: 12,
-                              flexShrink: 0,
-                              background: medal
-                                ? medal.bg
-                                : "linear-gradient(135deg,#e2e8f0,#cbd5e1)",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              fontSize: "1.2rem",
-                              boxShadow: medal
-                                ? `0 3px 12px ${medal.glow}`
-                                : "none",
-                            }}
-                          >
-                            {medal ? medal.icon : `${i + 1}`}
-                          </div>
-                          <div>
-                            <p
-                              style={{
-                                margin: 0,
-                                fontSize: "0.9rem",
-                                fontWeight: 800,
-                                color: T.ink,
-                                fontFamily: "'Sora', sans-serif",
-                              }}
-                            >
-                              {result.position} Place
-                            </p>
-                            {medal && (
-                              <p
-                                style={{
-                                  margin: 0,
-                                  fontSize: "0.65rem",
-                                  color: T.muted,
-                                }}
-                              >
-                                {medal.label} Medal
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                        {i > 2 && (
-                          <button
-                            type="button"
-                            onClick={() => removePosition(i)}
-                            style={{
-                              width: 26,
-                              height: 26,
-                              borderRadius: 7,
-                              border: "none",
-                              backgroundColor: T.redBg,
-                              color: T.red,
-                              cursor: "pointer",
-                              fontSize: "0.7rem",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                            }}
-                          >
-                            ✕
-                          </button>
-                        )}
-                      </div>
-
-                      {/* Fields */}
-                      <div
-                        style={{
-                          padding: 18,
-                          display: "grid",
-                          gridTemplateColumns: "1fr 1fr 1fr",
-                          gap: 12,
-                        }}
-                      >
-                        <div style={{ gridColumn: "1 / -1" }}>
-                          <p
-                            style={{
-                              margin: "0 0 6px",
-                              fontSize: "0.67rem",
-                              fontWeight: 700,
-                              color: T.slate,
-                              textTransform: "uppercase",
-                              letterSpacing: "0.1em",
-                              fontFamily: "'JetBrains Mono', monospace",
-                            }}
-                          >
-                            {isTeam ? "Team Name" : "Participant Name"}{" "}
-                            <span style={{ color: T.red }}>*</span>
-                          </p>
-                          {participants.length > 0 ? (
-                            <select
-                              value={result.participantName}
-                              onChange={(e) =>
-                                updateResult(
-                                  i,
-                                  "participantName",
-                                  e.target.value,
-                                )
-                              }
-                              style={{
-                                width: "100%",
-                                padding: "10px 40px 10px 14px",
-                                borderRadius: 10,
-                                border: `1.5px solid ${T.border}`,
-                                backgroundColor: "#f8fafc",
-                                fontSize: "0.875rem",
-                                fontFamily: "'DM Sans', sans-serif",
-                                color: T.ink,
-                                outline: "none",
-                                cursor: "pointer",
-                                appearance: "none",
-                                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%2394a3b8' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")`,
-                                backgroundRepeat: "no-repeat",
-                                backgroundPosition: "right 12px center",
-                                boxSizing: "border-box",
-                              }}
-                            >
-                              <option value="">
-                                Select {isTeam ? "team" : "participant"}…
-                              </option>
-                              {participants.map((p, j) => {
-                                const pName = isTeam
-                                  ? p.teamName || p.name
-                                  : p.name;
-                                return (
-                                  <option key={j} value={pName}>
-                                    {pName} — {p.college}
-                                  </option>
-                                );
-                              })}
-                            </select>
-                          ) : (
-                            <ResultInput
-                              field="participantName"
-                              value={result.participantName}
-                              onChange={(v) =>
-                                updateResult(i, "participantName", v)
-                              }
-                              placeholder={`Enter ${isTeam ? "team" : "participant"} name`}
-                            />
-                          )}
-                        </div>
-
-                        <div>
-                          <p
-                            style={{
-                              margin: "0 0 6px",
-                              fontSize: "0.67rem",
-                              fontWeight: 700,
-                              color: T.slate,
-                              textTransform: "uppercase",
-                              letterSpacing: "0.1em",
-                              fontFamily: "'JetBrains Mono', monospace",
-                            }}
-                          >
-                            Score / Points
-                          </p>
-                          <ResultInput
-                            field="score"
-                            value={result.score}
-                            onChange={(v) => updateResult(i, "score", v)}
-                            placeholder="e.g. 245 runs"
-                          />
-                        </div>
-
-                        <div>
-                          <p
-                            style={{
-                              margin: "0 0 6px",
-                              fontSize: "0.67rem",
-                              fontWeight: 700,
-                              color: T.slate,
-                              textTransform: "uppercase",
-                              letterSpacing: "0.1em",
-                              fontFamily: "'JetBrains Mono', monospace",
-                            }}
-                          >
-                            Remarks
-                          </p>
-                          <ResultInput
-                            field="remarks"
-                            value={result.remarks}
-                            onChange={(v) => updateResult(i, "remarks", v)}
-                            placeholder="e.g. Outstanding"
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-
-                <button
-                  type="button"
-                  onClick={addPosition}
-                  style={{
-                    padding: "11px",
-                    borderRadius: 12,
-                    cursor: "pointer",
-                    border: `2px dashed ${T.greenB}`,
-                    background: T.greenBg,
-                    color: T.green,
-                    fontSize: "0.85rem",
-                    fontWeight: 700,
-                    transition: "all 0.2s",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 6,
-                  }}
-                  onMouseOver={(e) => {
-                    e.currentTarget.style.background = "#dcfce7";
-                    e.currentTarget.style.borderColor = T.green;
-                  }}
-                  onMouseOut={(e) => {
-                    e.currentTarget.style.background = T.greenBg;
-                    e.currentTarget.style.borderColor = T.greenB;
-                  }}
-                >
-                  <span style={{ fontSize: "1.1rem" }}>+</span> Add Another
-                  Position
-                </button>
-              </div>
-
-              {error && (
-                <div
-                  style={{
-                    marginTop: 14,
-                    padding: "11px 16px",
-                    borderRadius: 10,
-                    backgroundColor: T.redBg,
-                    border: `1px solid ${T.redB}`,
-                    fontSize: "0.83rem",
-                    color: "#dc2626",
-                    display: "flex",
-                    gap: 8,
-                  }}
-                >
-                  <span>⚠️</span>
-                  {error}
-                </div>
-              )}
-
-              <div style={{ display: "flex", gap: 12, marginTop: 22 }}>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  style={{
-                    padding: "12px 22px",
-                    borderRadius: 12,
-                    border: `1.5px solid ${T.border}`,
-                    backgroundColor: "#f8fafc",
-                    color: T.slate,
-                    fontSize: "0.875rem",
-                    fontWeight: 700,
-                    cursor: "pointer",
-                    transition: "all 0.2s",
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  style={{
-                    flex: 1,
-                    padding: "13px",
-                    borderRadius: 12,
-                    border: "none",
-                    background: saving
-                      ? "#94a3b8"
-                      : "linear-gradient(135deg,#f59e0b,#d97706)",
-                    color: "#fff",
-                    fontSize: "0.9rem",
-                    fontWeight: 800,
-                    cursor: saving ? "not-allowed" : "pointer",
-                    boxShadow: saving
-                      ? "none"
-                      : "0 4px 16px rgba(245,158,11,0.4)",
-                    transition: "all 0.2s",
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 8,
-                  }}
-                >
-                  {saving ? "Saving…" : "🏆 Declare Results"}
-                </button>
-              </div>
-            </form>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
 
 /* ══════════════════════════════════════
    EVENT DETAIL SIDE PANEL
@@ -1329,7 +692,7 @@ function EventPanel({ event, onClose, onDeclareResults }) {
           {/* Action buttons */}
           <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             <button
-              onClick={onDeclareResults}
+              onClick={() => navigate(`/organizer/declare-result/${event._id}`)}
               style={{
                 width: "100%",
                 padding: "13px",
@@ -1765,11 +1128,11 @@ const handlePublish = async (id) => {
             <span
               style={{
                 position: "absolute",
-                left: 12,
+                left: 14,
                 top: "50%",
                 transform: "translateY(-50%)",
                 color: T.muted,
-                fontSize: "0.9rem",
+                fontSize: "0.8rem",
               }}
             >
               🔍
@@ -1780,25 +1143,28 @@ const handlePublish = async (id) => {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               style={{
-                padding: "8px 14px 8px 36px",
-                borderRadius: 10,
+                padding: "10px 14px 10px 40px",
+                borderRadius: 14,
                 outline: "none",
                 border: `1.5px solid ${T.border}`,
                 backgroundColor: T.white,
                 fontSize: "0.85rem",
                 fontFamily: "'DM Sans', sans-serif",
                 color: T.ink,
-                width: 220,
+                width: 260,
                 transition: "all 0.2s",
                 boxSizing: "border-box",
+                boxShadow: "0 2px 6px rgba(0,0,0,0.02)"
               }}
               onFocus={(e) => {
                 e.target.style.borderColor = T.green;
-                e.target.style.boxShadow = "0 0 0 3px rgba(22,163,74,0.1)";
+                e.target.style.boxShadow = "0 0 0 4px rgba(22,163,74,0.1)";
+                e.target.style.width = "300px";
               }}
               onBlur={(e) => {
                 e.target.style.borderColor = T.border;
-                e.target.style.boxShadow = "none";
+                e.target.style.boxShadow = "0 2px 6px rgba(0,0,0,0.02)";
+                e.target.style.width = "260px";
               }}
             />
           </div>
@@ -1938,10 +1304,15 @@ const handlePublish = async (id) => {
                           "linear-gradient(to top,rgba(0,0,0,0.6),transparent)",
                       }}
                     />
-                    <div style={{ position: "absolute", top: 10, right: 10 }}>
-                      <Badge color={event.status==="published" ? "green" : "amber"}>
-                        {event.status==="published "? "Live" : "Draft"}
+                    <div style={{ position: "absolute", top: 10, right: 10, display: "flex", flexDirection: "column", gap: 5, alignItems: "flex-end" }}>
+                      <Badge color={event.status === "published" ? "green" : "amber"}>
+                        {event.status === "published" ? "Live" : "Draft"}
                       </Badge>
+                      {event.status !== "published" && (
+                        <Badge color={event.approvalStatus === "approved" ? "blue" : event.approvalStatus === "rejected" ? "red" : "slate"}>
+                          {event.approvalStatus === "approved" ? "Approved" : event.approvalStatus === "rejected" ? "Rejected" : "Pending Admin"}
+                        </Badge>
+                      )}
                     </div>
                     <div style={{ position: "absolute", top: 10, left: 10 }}>
                       <Badge color="slate">{event.category}</Badge>
@@ -2138,7 +1509,7 @@ const handlePublish = async (id) => {
                         </button>
 
                         <button
-                          onClick={() => setDeclareFor(event)}
+                          onClick={() => navigate(`/organizer/declare-result/${event._id}`)}
                           style={{
                             flex: 1,
                             padding: "9px",
@@ -2324,19 +1695,13 @@ const handlePublish = async (id) => {
           event={selectedEvent}
           onClose={() => setSelected(null)}
           onDeclareResults={() => {
-            setDeclareFor(selectedEvent);
+            navigate(`/organizer/declare-result/${selectedEvent._id}`);
             setSelected(null);
           }}
         />
       )}
 
-      {/* ── DECLARE RESULTS MODAL ── */}
-      {declareFor && (
-        <DeclareResultsModal
-          event={declareFor}
-          onClose={() => setDeclareFor(null)}
-        />
-      )}
+
 
       {/* ── CONFIRM DELETE / CANCEL MODAL ── */}
       {confirmModal && (

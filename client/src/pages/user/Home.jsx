@@ -1931,7 +1931,7 @@ export default function Home() {
       });
     }
     // Real API call to backend
-    getEvents({ page: 1, limit: 8 })
+    getEvents({ page: 1, limit: 15 })
       .then((res) => {
         const data = res.data;
         setEvents(data?.events || data || []);
