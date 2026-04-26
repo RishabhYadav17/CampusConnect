@@ -86,7 +86,7 @@ const eventSchema = new mongoose.Schema(
     ],
     maxParticipants: {
       type: Number,
-      required: [true, "Maximum participants is required"],
+      default : 50,
       min: [1, "Must allow at least 1 participant"],
     },
     currentParticipants: {

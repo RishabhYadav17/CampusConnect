@@ -32,7 +32,9 @@ const userSchema = new mongoose.Schema(
     organizerStatus: {
       type: String,
       enum: ["pending", "approved", "rejected"],
-      default: null, // null means not an organizer request
+      default:  function () {
+    return this.role === "organizer" ? "pending" : undefined;
+  } // null means not an organizer request
     },
     collegeName: {
       type: String,
@@ -75,7 +77,7 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-  }
+  },
 );
 
 // Hash password before saving

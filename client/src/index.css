@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: #f9fafb;
+    color: #111827;
+    font-family: "DM Sans", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: "Playfair Display", serif;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply px-6 py-3 rounded-lg font-semibold active:scale-95 transition-all duration-200 focus:outline-none;
+    background-color: #e8a820;
+    color: #0a0a0f;
+  }
+  .btn-primary:hover {
+    background-color: #f0c060;
+  }
+
+  .btn-ghost {
+    @apply px-6 py-3 rounded-lg font-medium transition-all duration-200 focus:outline-none;
+    border: 1px solid #2a2a3d;
+    color: #ede0c4;
+  }
+  .btn-ghost:hover {
+    border-color: #e8a820;
+    color: #f0c060;
+  }
+
+  .btn-danger {
+    @apply px-6 py-3 rounded-lg font-medium transition-all duration-200 focus:outline-none;
+    background-color: rgba(239, 68, 68, 0.15);
+    color: #f87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+  }
+  .btn-danger:hover {
+    background-color: rgba(239, 68, 68, 0.25);
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3 rounded-lg transition-colors duration-200 focus:outline-none focus:ring-1;
+    background-color: #1c1c28;
+    border: 1px solid #2a2a3d;
+    color: #f7f0e0;
+  }
+  .input-field::placeholder {
+    color: #3d3d5c;
+  }
+  .input-field:focus {
+    border-color: #e8a820;
+    --tw-ring-color: #e8a820;
+  }
+
+  .card {
+    @apply rounded-2xl p-6 transition-colors duration-200;
+    background-color: #12121a;
+    border: 1px solid #1c1c28;
+  }
+  .card:hover {
+    border-color: #2a2a3d;
+  }
+
+  .glass-card {
+    @apply rounded-2xl backdrop-blur-md;
+    background-color: rgba(18, 18, 26, 0.6);
+    border: 1px solid rgba(42, 42, 61, 0.5);
+  }
+
+  .section-label {
+    font-family: "JetBrains Mono", monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: #e8a820;
+    text-transform: uppercase;
+  }
+
+  .badge {
+    @apply text-xs px-2.5 py-1 rounded-full;
+    font-family: "JetBrains Mono", monospace;
+  }
+  .badge-gold {
+    background-color: rgba(232, 168, 32, 0.1);
+    border: 1px solid rgba(232, 168, 32, 0.2);
+    color: #e8a820;
+  }
+  .badge-green {
+    background-color: rgba(34, 197, 94, 0.1);
+    border: 1px solid rgba(34, 197, 94, 0.2);
+    color: #4ade80;
+  }
+  .badge-red {
+    background-color: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.2);
+    color: #f87171;
+  }
+  .badge-blue {
+    background-color: rgba(59, 130, 246, 0.1);
+    border: 1px solid rgba(59, 130, 246, 0.2);
+    color: #60a5fa;
+  }
+}

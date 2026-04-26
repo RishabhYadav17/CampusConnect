@@ -1,0 +1,9 @@
+import axiosInstance from "../utils/axiosInstance.js";
+
+export const registerForEvent = (eventId) =>
+  axiosInstance.post(`/registrations/${eventId}`);
+export const getMyRegistrations = () => axiosInstance.get("/registrations/my");
+export const getEventParticipants = (eventId) =>
+  axiosInstance.get(`/registrations/event/${eventId}`);
+export const cancelRegistration = (id) =>
+  axiosInstance.delete(`/registrations/${id}`);

@@ -56,7 +56,7 @@ const handleEventBannerUpload = (req, res, next) => {
     next();
   });
 };
-
+// handling the uploading of the avtar
 const handleAvatarUpload = (req, res, next) => {
   uploadAvatar(req, res, (err) => {
     if (err instanceof multer.MulterError) {
