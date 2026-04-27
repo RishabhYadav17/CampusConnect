@@ -853,6 +853,42 @@ export default function ProfilePage() {
             </div>
           </div>
 
+          {/* Account Stats Dashboard */}
+          <div
+            style={{
+              padding: "20px 28px",
+              backgroundColor: "#f8fafc",
+              borderBottom: `1px solid ${T.border}`,
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))",
+              gap: 16,
+            }}
+          >
+            {[
+              { label: "Events Joined", value: "8", icon: "🎟️" },
+              { label: "Campus Points", value: "2,450", icon: "💎" },
+              { label: "Event Podiums", value: "3", icon: "🏆" },
+              { label: "Contributions", value: "12", icon: "🔥" },
+            ].map((stat) => (
+              <div
+                key={stat.label}
+                style={{
+                  backgroundColor: T.white,
+                  padding: "12px 16px",
+                  borderRadius: 14,
+                  border: "1.5px solid #eef2f6",
+                  boxShadow: "0 2px 8px rgba(0,0,0,0.02)",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 4 }}>
+                  <span style={{ fontSize: "0.85rem" }}>{stat.icon}</span>
+                  <span style={{ fontSize: "0.62rem", fontWeight: 700, color: T.muted, textTransform: "uppercase", letterSpacing: "0.05em" }}>{stat.label}</span>
+                </div>
+                <p style={{ margin: 0, fontSize: "1.1rem", fontWeight: 800, color: T.ink, fontFamily: "'Sora', sans-serif" }}>{stat.value}</p>
+              </div>
+            ))}
+          </div>
+
           {/* Tabs */}
           <div
             style={{

@@ -321,30 +321,17 @@ export default function EditEvent() {
   const [success, setSuccess] = useState(false);
 
   /* Editable fields only */
-  const [form, setForm] = useState({ title: "", maxParticipants: "", fee: "" });
+  const [form, setForm] = useState({ title: "", maxParticipants: "", registrationFee: "" });
 
   useEffect(() => {
-    /* MOCK (delete when backend ready) */
-    const found = MOCK_EVENTS.find((e) => e._id === id);
-    if (found) {
-      setEvent(found);
-      setForm({
-        title: found.title,
-        maxParticipants: found.teamSettings?.max || "",
-        fee: found.fee || 0,
-      });
-      setLoading(false);
-      return;
-    }
-    /* Real API */
     getEventById(id)
       .then((res) => {
         const e = res.data?.event || res.data;
         setEvent(e);
         setForm({
           title: e.title || "",
-          maxParticipants: e.teamSettings?.max || e.maxParticipants || "",
-          fee: e.fee || 0,
+          maxParticipants: e.teamSettings?.maxMembers || e.maxParticipants || "",
+          registrationFee: e.registrationFee || 0,
         });
       })
       .catch(() => setError("Event not found."))
@@ -357,14 +344,21 @@ export default function EditEvent() {
     setSaving(true);
     setError("");
     try {
-      await updateEvent(id, {
+      const updateData = {
         title: form.title,
-        teamSettings: {
+        registrationFee: Number(form.registrationFee),
+      };
+
+      if (event?.eventType === "team") {
+        updateData.teamSettings = {
           ...event?.teamSettings,
-          max: Number(form.maxParticipants),
-        },
-        fee: Number(form.fee),
-      });
+          maxMembers: Number(form.maxParticipants),
+        };
+      } else {
+        updateData.maxParticipants = Number(form.maxParticipants);
+      }
+
+      await updateEvent(id, updateData);
       setSuccess(true);
       setTimeout(() => navigate("/organizer/dashboard"), 1800);
     } catch (err) {
@@ -793,9 +787,9 @@ export default function EditEvent() {
                       type="number"
                       min="0"
                       placeholder="0"
-                      value={form.fee}
+                      value={form.registrationFee}
                       onChange={(e) =>
-                        setForm((p) => ({ ...p, fee: e.target.value }))
+                        setForm((p) => ({ ...p, registrationFee: e.target.value }))
                       }
                       style={{
                         width: "100%",

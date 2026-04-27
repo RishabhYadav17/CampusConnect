@@ -85,8 +85,8 @@ const registerOrganizer = async (req, res) => {
       email,
       password,
       phone,
-      role,
-      organizerStatus, //deleted hard coded only for organizer role
+      role: "organizer",
+      organizerStatus: "pending",
       collegeName,
       collegeCity,
       collegeWebsite,

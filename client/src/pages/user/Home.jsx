@@ -1722,7 +1722,7 @@ function EventCard({ event, index }) {
               position: "absolute",
               top: "12px",
               right: "12px",
-              backgroundColor: event.fee > 0 ? "rgba(0,0,0,0.6)" : "#16a34a",
+              backgroundColor: event.registrationFee > 0 ? "rgba(0,0,0,0.6)" : "#16a34a",
               backdropFilter: "blur(8px)",
               color: "#ffffff",
               borderRadius: "20px",
@@ -1752,6 +1752,27 @@ function EventCard({ event, index }) {
               }}
             >
               {event.category}
+            </div>
+          )}
+          {event.status === "completed" && (
+            <div
+              style={{
+                position: "absolute",
+                bottom: "12px",
+                left: "12px",
+                backgroundColor: "#fbbf24",
+                borderRadius: "20px",
+                padding: "4px 12px",
+                fontSize: "0.62rem",
+                fontWeight: 800,
+                color: "#92400e",
+                textTransform: "uppercase",
+                fontFamily: "'JetBrains Mono', monospace",
+                letterSpacing: "0.06em",
+                boxShadow: "0 4px 12px rgba(251,191,36,0.3)",
+              }}
+            >
+              🏆 Completed
             </div>
           )}
         </div>
@@ -1808,14 +1829,14 @@ function EventCard({ event, index }) {
                 fontWeight: 700,
                 padding: "4px 12px",
                 borderRadius: "20px",
-                backgroundColor: "#f0fdf4",
-                color: "#16a34a",
+                backgroundColor: event.status === "completed" ? "#fef3c7" : "#f0fdf4",
+                color: event.status === "completed" ? "#92400e" : "#16a34a",
                 fontFamily: "'JetBrains Mono', monospace",
                 letterSpacing: "0.06em",
                 textTransform: "uppercase",
               }}
             >
-              View Event
+              {event.status === "completed" ? "View Results" : "View Event"}
             </span>
             <div
               style={{
@@ -1931,7 +1952,7 @@ export default function Home() {
       });
     }
     // Real API call to backend
-    getEvents({ page: 1, limit: 15 })
+    getEvents({ page: 1, limit: 50 })
       .then((res) => {
         const data = res.data;
         setEvents(data?.events || data || []);
@@ -1940,13 +1961,18 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, []);
 
-  const filtered = events.filter(
-    (e) =>e.status === "published")
-    .filter(
-    (e) =>
-      e.title?.toLowerCase().includes(search.toLowerCase()) ||
-      e.location?.toLowerCase().includes(search.toLowerCase()),
-  );
+  const filtered = (events || []).filter((e) => {
+    // 1. Only show published or completed events
+    if (e.status !== "published" && e.status !== "completed") return false;
+
+    // 2. Search filter
+    const s = search.toLowerCase();
+    const titleMatch = e.title?.toLowerCase().includes(s);
+    const cityMatch  = e.venue?.city?.toLowerCase().includes(s);
+    const categoryMatch = e.category?.toLowerCase().includes(s);
+
+    return !search || titleMatch || cityMatch || categoryMatch;
+  });
 
   return (
     <div
@@ -2354,6 +2380,71 @@ export default function Home() {
                 e.target.style.boxShadow = "0 2px 10px rgba(0,0,0,0.04)";
               }}
             />
+          </div>
+
+          {/* Category Pills */}
+          <div
+            style={{
+              display: "flex",
+              gap: "10px",
+              flexWrap: "wrap",
+              marginBottom: "32px",
+            }}
+          >
+            {[
+              "All",
+              "Sports",
+              "Technical",
+              "Cultural",
+              "Workshop",
+              "Seminar",
+              "Other",
+            ].map((cat) => (
+              <button
+                key={cat}
+                onClick={() => setSearch(cat === "All" ? "" : cat)}
+                style={{
+                  padding: "8px 20px",
+                  borderRadius: "20px",
+                  fontSize: "0.82rem",
+                  fontWeight: 700,
+                  transition: "all 0.2s",
+                  cursor: "pointer",
+                  border: "1px solid",
+                  backgroundColor:
+                    search === cat || (cat === "All" && search === "")
+                      ? "#16a34a"
+                      : "#ffffff",
+                  borderColor:
+                    search === cat || (cat === "All" && search === "")
+                      ? "#16a34a"
+                      : "#e2e8f0",
+                  color:
+                    search === cat || (cat === "All" && search === "")
+                      ? "#ffffff"
+                      : "#64748b",
+                  fontFamily: "'JetBrains Mono', monospace",
+                  boxShadow:
+                    search === cat || (cat === "All" && search === "")
+                      ? "0 4px 12px rgba(22,163,74,0.25)"
+                      : "none",
+                }}
+                onMouseOver={(e) => {
+                  if (search !== cat && !(cat === "All" && search === "")) {
+                    e.currentTarget.style.borderColor = "#16a34a";
+                    e.currentTarget.style.color = "#16a34a";
+                  }
+                }}
+                onMouseOut={(e) => {
+                  if (search !== cat && !(cat === "All" && search === "")) {
+                    e.currentTarget.style.borderColor = "#e2e8f0";
+                    e.currentTarget.style.color = "#64748b";
+                  }
+                }}
+              >
+                {cat}
+              </button>
+            ))}
           </div>
 
           {loading && <Loader />}

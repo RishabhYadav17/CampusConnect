@@ -62,7 +62,7 @@ const getAllEvents = async (req, res) => {
       page = 1, limit = 10, sortBy = "startDate",
     } = req.query;
 
-    const filter = { status: "published", approvalStatus: "approved" };
+    const filter = { status: { $in: ["published", "completed"] }, approvalStatus: "approved" };
 
     if (category)   filter.category   = category;
     if (city)       filter["venue.city"] = new RegExp(city, "i");

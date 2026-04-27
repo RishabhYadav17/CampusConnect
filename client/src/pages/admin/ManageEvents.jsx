@@ -26,7 +26,7 @@ export default function ManageEvents() {
         allEvents.filter((e) => e.approvalStatus === "approved")
       );
     } catch (err) {
-      setError(getError(err));
+      alert(getError(err));
     } finally {
       setLoading(false);
     }
@@ -37,7 +37,7 @@ export default function ManageEvents() {
       await axiosInstance.put(`/admin/events/${id}/approve`);
       fetchEvents();
     } catch (err) {
-      setError(getError(err));
+      alert(getError(err));
     }
   };
 
@@ -48,7 +48,7 @@ export default function ManageEvents() {
       });
       fetchEvents();
     } catch (err) {
-      setError(getError(err));
+      alert(getError(err));
     }
   };
  

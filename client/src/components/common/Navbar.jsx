@@ -211,7 +211,32 @@ export default function Navbar() {
                   >
                     {user.name?.split(" ")[0]}
                   </span>
-                  <span style={{ color: "#9ca3af", fontSize: "0.7rem" }}>
+                  <span
+                    style={{
+                      fontSize: "0.58rem",
+                      fontWeight: 800,
+                      padding: "2px 6px",
+                      borderRadius: "6px",
+                      textTransform: "uppercase",
+                      letterSpacing: "0.02em",
+                      backgroundColor:
+                        user.role === "admin"
+                          ? "#f3e8ff"
+                          : user.role === "organizer"
+                            ? "#ffedd5"
+                            : "#ecfdf5",
+                      color:
+                        user.role === "admin"
+                          ? "#7c3aed"
+                          : user.role === "organizer"
+                            ? "#ea580c"
+                            : "#10b981",
+                      fontFamily: "'JetBrains Mono', monospace",
+                    }}
+                  >
+                    {user.role}
+                  </span>
+                  <span style={{ color: "#94a3b8", fontSize: "0.7rem" }}>
                     ▾
                   </span>
                 </button>

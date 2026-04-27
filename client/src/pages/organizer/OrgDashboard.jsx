@@ -323,7 +323,7 @@ function EventPanel({ event, onClose, onDeclareResults }) {
   const isTeam = event.eventType === "team";
   const regs = event.registrations || [];
   const confirmed = regs.filter((r) => r.status === "confirmed").length;
-  const revenue = confirmed * (event.fee || 0);
+  const revenue = confirmed * (event.registrationFee || 0);
 
   return (
     <div
@@ -459,7 +459,7 @@ function EventPanel({ event, onClose, onDeclareResults }) {
             {
               label: "Revenue",
               value:
-                event.fee > 0 ? `₹${(revenue / 1000).toFixed(1)}K` : "Free",
+                event.registrationFee > 0 ? `₹${(revenue / 1000).toFixed(1)}K` : "Free",
               icon: "💰",
             },
           ].map((s) => (
@@ -817,7 +817,7 @@ export default function OrgDashboard() {
     (s, e) =>
       s +
       (e.registrations?.filter((r) => r.status === "confirmed").length || 0) *
-      (e.fee || 0),
+      (e.registrationFee || 0),
     0,
   );
   const published = events.filter((e) => e.status==="published").length;
@@ -830,8 +830,8 @@ export default function OrgDashboard() {
       filter === "all" ||
       (filter === "published" && e.status==="published") ||
       (filter === "draft" && !e.status!=="published") ||
-      (filter === "free" && !e.fee) ||
-      (filter === "paid" && e.fee > 0);
+      (filter === "free" && !e.registrationFee) ||
+      (filter === "paid" && e.registrationFee > 0);
     return matchSearch && matchFilter;
   });
 
@@ -853,17 +853,24 @@ export default function OrgDashboard() {
     });
   };
 
-  const confirmAction = () => {
+  const confirmAction = async () => {
     const { type, eventId } = confirmModal;
-    if (type === "delete") {
-      setEvents((p) => p.filter((e) => e._id !== eventId));
-      if (selectedEvent && selectedEvent._id === eventId) setSelected(null);
-    } else if (type === "cancel") {
-      setEvents((p) =>
-        p.map((e) =>
-          e._id === eventId ? { ...e, cancelled: true, published: false } : e,
-        ),
-      );
+    try {
+      if (type === "delete") {
+        await axiosInstance.delete(`/events/${eventId}`);
+        setEvents((p) => p.filter((e) => e._id !== eventId));
+        if (selectedEvent && selectedEvent._id === eventId) setSelected(null);
+      } else if (type === "cancel") {
+        await axiosInstance.put(`/events/${eventId}/cancel`);
+        setEvents((p) =>
+          p.map((e) =>
+            e._id === eventId ? { ...e, status: "cancelled" } : e,
+          ),
+        );
+      }
+    } catch (err) {
+      console.error(err);
+      alert("Action failed: " + (err.response?.data?.message || err.message));
     }
     setConfirmModal(null);
   };
@@ -1356,7 +1363,7 @@ const handlePublish = async (id) => {
                         { label: "Confirmed", value: confirmed, icon: "✅" },
                         {
                           label: "Fee",
-                          value: event.fee > 0 ? `₹${event.fee}` : "Free",
+                          value: event.registrationFee > 0 ? `₹${event.registrationFee}` : "Free",
                           icon: "💰",
                         },
                       ].map((s) => (
