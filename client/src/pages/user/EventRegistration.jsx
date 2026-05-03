@@ -1975,8 +1975,8 @@ export default function EventRegistration() {
                         icon: "💰",
                         label: "Entry Fee",
                         value:
-                          event.fee > 0
-                            ? formatCurrency(event.fee)
+                          event.registrationFee > 0
+                            ? formatCurrency(event.registrationFee)
                             : "🎉 Free Event",
                       },
                       {
@@ -2183,7 +2183,7 @@ export default function EventRegistration() {
                   >
                     By registering, you confirm that all details are accurate
                     and agree to the event rules.
-                    {event.fee > 0 &&
+                    {event.registrationFee > 0 &&
                       " Payment will be processed securely via Razorpay."}
                   </p>
                 </div>
@@ -2289,8 +2289,8 @@ export default function EventRegistration() {
                         />
                         Processing…
                       </>
-                    ) : event.fee > 0 ? (
-                      `💳 Pay ${formatCurrency(event.fee)} & Register`
+                    ) : event.registrationFee > 0 ? (
+                      `💳 Pay ${formatCurrency(event.registrationFee)} & Register`
                     ) : (
                       "✅ Confirm Registration"
                     )}

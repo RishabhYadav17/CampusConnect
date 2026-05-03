@@ -281,6 +281,29 @@ function ProfileSection({ user, updateUser }) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [uploading, setUploading] = useState(false);
+
+  const handleAvatarChange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const fd = new FormData();
+    fd.append("avatar", file);
+
+    setUploading(true);
+    setError("");
+    try {
+      const res = await axiosInstance.put("/auth/me", fd, {
+        headers: { "Content-Type": "multipart/form-data" },
+      });
+      updateUser(res.data.user);
+      setSuccess("Avatar updated successfully!");
+    } catch (err) {
+      setError(getError(err));
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -291,7 +314,7 @@ function ProfileSection({ user, updateUser }) {
     setError("");
     setSuccess("");
     try {
-      const res = await axiosInstance.put("/auth/profile", {
+      const res = await axiosInstance.put("/auth/me", {
         name: form.name,
         phone: form.phone,
       });
@@ -317,6 +340,66 @@ function ProfileSection({ user, updateUser }) {
         onSubmit={handleSubmit}
         style={{ display: "flex", flexDirection: "column", gap: 18 }}
       >
+        <div style={{ marginBottom: 24, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 }}>
+          <div style={{ position: "relative" }}>
+            <div
+              style={{
+                width: 100,
+                height: 100,
+                borderRadius: 30,
+                overflow: "hidden",
+                border: `3px solid ${T.white}`,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.12)",
+                backgroundColor: T.greenBg,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              {user?.avatar ? (
+                <img src={user.avatar} alt="Avatar" style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+              ) : (
+                <span style={{ fontSize: "2.5rem", fontWeight: 900, color: T.green, fontFamily: "'Sora', sans-serif" }}>
+                  {user?.name?.charAt(0).toUpperCase()}
+                </span>
+              )}
+            </div>
+            <label
+              htmlFor="avatar-upload"
+              style={{
+                position: "absolute",
+                bottom: -5,
+                right: -5,
+                width: 32,
+                height: 32,
+                borderRadius: 10,
+                backgroundColor: T.white,
+                boxShadow: "0 4px 12px rgba(0,0,0,0.15)",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                cursor: "pointer",
+                fontSize: "1rem",
+                border: `1.5px solid ${T.border}`,
+                transition: "all 0.2s",
+              }}
+            >
+              {uploading ? "⏳" : "📸"}
+              <input
+                id="avatar-upload"
+                type="file"
+                accept="image/*"
+                style={{ display: "none" }}
+                onChange={handleAvatarChange}
+                disabled={uploading}
+              />
+            </label>
+          </div>
+          <p style={{ margin: 0, fontSize: "0.75rem", color: T.muted, fontWeight: 500 }}>
+            Click the camera icon to update your photo
+          </p>
+        </div>
+
         <Field label="Full Name" required>
           <TextInput
             placeholder="Your full name"

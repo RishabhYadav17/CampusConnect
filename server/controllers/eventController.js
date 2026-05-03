@@ -224,8 +224,8 @@ const publishEvent = async (req, res) => {
         html: newEventNotificationEmail(u.name, event),
       }));
 
-      await sendBulkEmails(emails);
-      console.log("📧 Emails sent successfully");
+      sendBulkEmails(emails); // fire and forget to avoid request timeout
+      console.log("📧 Email broadcast started");
     }
 
     res.status(200).json({

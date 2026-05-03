@@ -110,7 +110,9 @@ export default function Results() {
              {/* 2nd place */}
              {podium[1] && (
                <div style={{ flex: 1, textAlign: "center", animationDelay: "0.2s" }} className="fade-in">
-                  <div style={{ fontSize: "1.2rem", fontWeight: 800, color: "#94a3b8", marginBottom: 12 }}>{podium[1].participantName}</div>
+                  <div style={{ fontSize: "1.2rem", fontWeight: 800, color: "#94a3b8", marginBottom: 12 }}>
+                    {podium[1].registration?.teamName || podium[1].registration?.registeredBy?.name || "Participant"}
+                  </div>
                   <div style={{ height: 120, background: "linear-gradient(to top, rgba(148,163,184,0.1), rgba(148,163,184,0.3))", borderRadius: "16px 16px 0 0", borderTop: "3px solid #94a3b8", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <span style={{ fontSize: "2rem", fontWeight: 800, opacity: 0.4 }}>2</span>
                   </div>
@@ -119,7 +121,9 @@ export default function Results() {
              {/* 1st place */}
              {podium[0] && (
                <div style={{ flex: 1.2, textAlign: "center" }} className="fade-in">
-                  <div style={{ fontSize: "1.8rem", fontWeight: 800, color: T.amber, marginBottom: 16 }}>{podium[0].participantName}</div>
+                  <div style={{ fontSize: "1.8rem", fontWeight: 800, color: T.amber, marginBottom: 16 }}>
+                    {podium[0].registration?.teamName || podium[0].registration?.registeredBy?.name || "Participant"}
+                  </div>
                   <div style={{ height: 180, background: "linear-gradient(to top, rgba(245,158,11,0.1), rgba(245,158,11,0.3))", borderRadius: "20px 20px 0 0", borderTop: "4px solid #f59e0b", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <span style={{ fontSize: "3rem", fontWeight: 800, opacity: 0.5 }}>1</span>
                   </div>
@@ -128,7 +132,9 @@ export default function Results() {
              {/* 3rd place */}
              {podium[2] && (
                <div style={{ flex: 1, textAlign: "center", animationDelay: "0.4s" }} className="fade-in">
-                  <div style={{ fontSize: "1rem", fontWeight: 800, color: "#b45309", marginBottom: 10 }}>{podium[2].participantName}</div>
+                  <div style={{ fontSize: "1rem", fontWeight: 800, color: "#b45309", marginBottom: 10 }}>
+                    {podium[2].registration?.teamName || podium[2].registration?.registeredBy?.name || "Participant"}
+                  </div>
                   <div style={{ height: 80, background: "linear-gradient(to top, rgba(180,83,9,0.1), rgba(180,83,9,0.3))", borderRadius: "16px 16px 0 0", borderTop: "3px solid #b45309", display: "flex", alignItems: "center", justifyContent: "center" }}>
                     <span style={{ fontSize: "1.5rem", fontWeight: 800, opacity: 0.4 }}>3</span>
                   </div>
@@ -154,7 +160,9 @@ export default function Results() {
                    <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
                       <span style={{ width: 24, fontWeight: 800, color: i < 3 ? T.amber : T.muted }}>{i + 1}</span>
                       <div>
-                         <div style={{ fontWeight: 700, fontSize: "1.05rem" }}>{r.teamName ? `${r.teamName} (${r.participantName})` : r.participantName}</div>
+                         <div style={{ fontWeight: 700, fontSize: "1.05rem" }}>
+                           {r.registration?.teamName || r.registration?.registeredBy?.name || "Participant"}
+                         </div>
                          <div style={{ fontSize: "0.75rem", color: T.muted }}>{r.positionLabel}</div>
                       </div>
                    </div>

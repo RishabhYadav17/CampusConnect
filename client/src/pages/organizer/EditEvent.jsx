@@ -832,24 +832,24 @@ export default function EditEvent() {
                         padding: "5px 14px",
                         borderRadius: 20,
                         backgroundColor:
-                          Number(form.fee) > 0 ? T.greenBg : "#f8fafc",
-                        border: `1px solid ${Number(form.fee) > 0 ? T.greenB : T.border}`,
+                          Number(form.registrationFee) > 0 ? T.greenBg : "#f8fafc",
+                        border: `1px solid ${Number(form.registrationFee) > 0 ? T.greenB : T.border}`,
                         display: "flex",
                         alignItems: "center",
                         gap: 6,
                       }}
                     >
-                      <span>{Number(form.fee) > 0 ? "💳" : "🎉"}</span>
+                      <span>{Number(form.registrationFee) > 0 ? "💳" : "🎉"}</span>
                       <span
                         style={{
                           fontSize: "0.82rem",
                           fontWeight: 700,
-                          color: Number(form.fee) > 0 ? T.green : T.muted,
+                          color: Number(form.registrationFee) > 0 ? T.green : T.muted,
                           fontFamily: "'Sora',sans-serif",
                         }}
                       >
-                        {Number(form.fee) > 0
-                          ? `₹${Number(form.fee).toLocaleString("en-IN")} per ${event?.eventType === "team" ? "team" : "participant"}`
+                        {Number(form.registrationFee) > 0
+                          ? `₹${Number(form.registrationFee).toLocaleString("en-IN")} per ${event?.eventType === "team" ? "team" : "participant"}`
                           : "Free Event"}
                       </span>
                     </div>
@@ -1106,8 +1106,8 @@ export default function EditEvent() {
                   icon: "💰",
                   label: "Current Fee",
                   value:
-                    Number(event?.fee) > 0
-                      ? formatCurrency(event?.fee)
+                    Number(event?.registrationFee) > 0
+                      ? formatCurrency(event?.registrationFee)
                       : "Free",
                 },
               ]}
