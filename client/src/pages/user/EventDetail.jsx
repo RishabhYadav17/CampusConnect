@@ -429,7 +429,11 @@ export default function EventDetail() {
   useEffect(() => {
     // Fetch real event from backend
     getEventById(id)
-      .then((res) => setEvent(res.data?.event || res.data))
+      .then((res) => {
+        const ev = res.data?.event || res.data;
+        setEvent(ev);
+        document.title = `${ev.title} — CampusConnect`;
+      })
       .catch(() => setPageError("Event not found or server is down."))
       .finally(() => setLoading(false));
   }, [id]);

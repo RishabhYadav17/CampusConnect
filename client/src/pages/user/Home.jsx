@@ -1936,6 +1936,7 @@ export default function Home() {
   const heroRef = useRef(null);
 
   useEffect(() => {
+    document.title = "CampusConnect — Premium Sports Events Platform";
     const els = heroRef.current?.querySelectorAll("[data-fade]");
     if (els) {
       els.forEach((el, i) => {

@@ -20,6 +20,8 @@ const createEvent = async (req, res) => {
     const parsedPrizes      = typeof prizes       === "string" ? JSON.parse(prizes)       : prizes;
     const parsedTags        = typeof tags         === "string" ? JSON.parse(tags)         : tags;
 
+    const isFreeBool = isFree === true || isFree === "true";
+
     const event = await Event.create({
       title,
       description,
@@ -31,8 +33,8 @@ const createEvent = async (req, res) => {
       startDate,
       endDate,
       registrationDeadline,
-      registrationFee: isFree ? 0 : registrationFee,
-      isFree: isFree === true || isFree === "true",
+      registrationFee: isFreeBool ? 0 : registrationFee,
+      isFree: isFreeBool,
       prizes: parsedPrizes || [],
       maxParticipants,
       rules,

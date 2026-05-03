@@ -347,6 +347,7 @@ export default function EditEvent() {
       const updateData = {
         title: form.title,
         registrationFee: Number(form.registrationFee),
+        isFree: Number(form.registrationFee) === 0,
       };
 
       if (event?.eventType === "team") {
