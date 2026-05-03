@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../hooks/useAuth.js";
 import axiosInstance from "../../utils/axiosInstance.js";
 import { getMyEvents } from "./../../services/eventService.js"
+import { formatDate } from "../../utils/helpers.js";
 
 /* ══════════════════════════════════════
    MOCK DATA — delete when backend ready
@@ -594,12 +595,12 @@ function EventPanel({ event, onClose, onDeclareResults }) {
                   ? `Team (${event.teamSettings?.min}–${event.teamSettings?.max})`
                   : "Solo",
               },
-              { icon: "📅", label: "Start", value: event.startDate },
-              { icon: "📅", label: "End", value: event.endDate },
+              { icon: "📅", label: "Start", value: formatDate(event.startDate) },
+              { icon: "📅", label: "End", value: formatDate(event.endDate) },
               {
                 icon: "⏰",
                 label: "Deadline",
-                value: event.registrationDeadline,
+                value: formatDate(event.registrationDeadline),
               },
               {
                 icon: "📍",
@@ -852,6 +853,7 @@ export default function OrgDashboard() {
   const [declareFor, setDeclareFor] = useState(null);
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const fetchEvents = async () => {
@@ -862,6 +864,8 @@ export default function OrgDashboard() {
         setEvents(res.data.events || []);
       } catch (err) {
         console.error("Error fetching events:", err);
+        setError(err.response?.data?.message || "Failed to fetch events.");
+        setEvents([]);
       } finally {
         setLoading(false);
       }
@@ -890,7 +894,7 @@ export default function OrgDashboard() {
     const matchFilter =
       filter === "all" ||
       (filter === "published" && e.status==="published") ||
-      (filter === "draft" && !e.status!=="published") ||
+      (filter === "draft" && e.status !== "published") ||
       (filter === "free" && !e.registrationFee) ||
       (filter === "paid" && e.registrationFee > 0);
     return matchSearch && matchFilter;
@@ -1105,6 +1109,32 @@ const handlePublish = async (id) => {
           </div>
         </div>
       </div>
+
+      {error && (
+        <div
+          style={{
+            maxWidth: 1200,
+            margin: "20px auto 0",
+            padding: "16px 24px",
+            backgroundColor: T.redBg,
+            border: `1px solid ${T.redB}`,
+            borderRadius: 16,
+            color: "#b91c1c",
+            fontSize: "0.875rem",
+            display: "flex",
+            alignItems: "center",
+            gap: 12,
+            fontFamily: "'DM Sans', sans-serif",
+            animation: "fadeUp 0.3s ease",
+          }}
+        >
+          <span style={{ fontSize: "1.2rem" }}>⚠️</span>
+          <div>
+            <p style={{ margin: 0, fontWeight: 700 }}>Access Issue</p>
+            <p style={{ margin: 0, opacity: 0.8 }}>{error}</p>
+          </div>
+        </div>
+      )}
 
       <div
         style={{ maxWidth: 1200, margin: "0 auto", padding: "32px 28px 60px" }}
@@ -1494,7 +1524,25 @@ const handlePublish = async (id) => {
                             fontWeight: 500,
                           }}
                         >
-                          {event.startDate} → {event.endDate}
+                          {formatDate(event.startDate)} → {formatDate(event.endDate)}
+                        </span>
+                      </div>
+                      <div
+                        style={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: 7,
+                        }}
+                      >
+                        <span style={{ fontSize: "0.78rem" }}>⏰</span>
+                        <span
+                          style={{
+                            fontSize: "0.75rem",
+                            color: "#d97706",
+                            fontWeight: 700,
+                          }}
+                        >
+                          Deadline: {formatDate(event.registrationDeadline)}
                         </span>
                       </div>
                       <div

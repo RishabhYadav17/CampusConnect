@@ -1810,6 +1810,9 @@ function EventCard({ event, index }) {
             <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
               📅 {formatDate(event.startDate)}
             </span>
+            <span style={{ fontSize: "0.75rem", color: "#d97706", fontWeight: 600 }}>
+              ⏰ Deadline: {formatDate(event.registrationDeadline)}
+            </span>
             <span style={{ fontSize: "0.75rem", color: "#64748b" }}>
               📍 {event.venue?.city || event.venue?.name || "TBA"}
             </span>

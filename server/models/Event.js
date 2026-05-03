@@ -131,6 +131,13 @@ const eventSchema = new mongoose.Schema(
     toObject: { virtuals: true },
   }
 );
+ 
+// Virtual: registrations (one-to-many relationship)
+eventSchema.virtual("registrations", {
+  ref: "Registration",
+  localField: "_id",
+  foreignField: "event",
+});
 
 // Virtual: seats remaining
 eventSchema.virtual("seatsRemaining").get(function () {
