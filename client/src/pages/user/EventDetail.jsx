@@ -429,7 +429,11 @@ export default function EventDetail() {
   useEffect(() => {
     // Fetch real event from backend
     getEventById(id)
-      .then((res) => setEvent(res.data?.event || res.data))
+      .then((res) => {
+        const ev = res.data?.event || res.data;
+        setEvent(ev);
+        document.title = `${ev.title} — CampusConnect`;
+      })
       .catch(() => setPageError("Event not found or server is down."))
       .finally(() => setLoading(false));
   }, [id]);
@@ -536,10 +540,17 @@ export default function EventDetail() {
           : { teamName, teamMembers: mappedMembers }),
       };
       if (event?.registrationFee > 0) {
-        const orderRes = await createOrder({ registrationId: id, amount: event.registrationFee });
-        const { orderId, amount, currency } = orderRes.data;
+        // Step 1: Create registration first
+        const regRes = await registerForEvent(payload);
+        const regId = regRes.data.registration._id;
+
+        // Step 2: Create Razorpay order
+        const orderRes = await createOrder({ registrationId: regId });
+        const { order, keyId, prefill } = orderRes.data;
+        const { orderId, amount, currency } = order;
+
         const options = {
-          key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+          key: keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
           amount,
           currency,
           name: "CampusConnect",
@@ -547,14 +558,15 @@ export default function EventDetail() {
           order_id: orderId,
           handler: async (response) => {
             try {
-              await verifyPayment({ ...response, ...payload });
+              // Step 3: Verify payment
+              await verifyPayment({ ...response });
               setSuccess(true);
               setRegStep(4);
             } catch {
               setError("Payment verification failed. Contact support.");
             }
           },
-          prefill: { name: user?.name, email: user?.email },
+          prefill: prefill || { name: user?.name, email: user?.email },
           theme: { color: "#16a34a" },
         };
         new window.Razorpay(options).open();
@@ -901,13 +913,13 @@ export default function EventDetail() {
                     margin: "0 0 4px",
                     fontSize: "0.65rem",
                     fontWeight: 700,
-                    color: T.green,
+                    color: event.status === "completed" ? "#92400e" : T.green,
                     letterSpacing: "0.12em",
                     textTransform: "uppercase",
                     fontFamily: "'JetBrains Mono', monospace",
                   }}
                 >
-                  Registration Open
+                  {event.status === "completed" ? "Event Concluded" : "Registration Open"}
                 </p>
                 <p
                   style={{
@@ -1017,37 +1029,71 @@ export default function EventDetail() {
                 </div>
 
                 {/* CTA button */}
-                <button
-                  onClick={openModal}
-                  style={{
-                    width: "100%",
-                    padding: "14px",
-                    borderRadius: 12,
-                    border: "none",
-                    background: "linear-gradient(135deg,#16a34a,#4ade80)",
-                    color: "#fff",
-                    fontSize: "0.95rem",
-                    fontWeight: 800,
-                    cursor: "pointer",
-                    transition: "all 0.25s",
-                    fontFamily: "'DM Sans', sans-serif",
-                    boxShadow: "0 4px 20px rgba(22,163,74,0.35)",
-                  }}
-                  onMouseOver={(e) => {
-                    e.currentTarget.style.transform = "translateY(-2px)";
-                    e.currentTarget.style.boxShadow =
-                      "0 8px 28px rgba(22,163,74,0.45)";
-                  }}
-                  onMouseOut={(e) => {
-                    e.currentTarget.style.transform = "translateY(0)";
-                    e.currentTarget.style.boxShadow =
-                      "0 4px 20px rgba(22,163,74,0.35)";
-                  }}
-                >
-                  {event.registrationFee > 0
-                    ? `💳 Pay & Register`
-                    : "✅ Register Now — Free"}
-                </button>
+                {event.status !== "completed" ? (
+                  <button
+                    onClick={openModal}
+                    style={{
+                      width: "100%",
+                      padding: "14px",
+                      borderRadius: 12,
+                      border: "none",
+                      background: "linear-gradient(135deg,#16a34a,#4ade80)",
+                      color: "#fff",
+                      fontSize: "0.95rem",
+                      fontWeight: 800,
+                      cursor: "pointer",
+                      transition: "all 0.25s",
+                      fontFamily: "'DM Sans', sans-serif",
+                      boxShadow: "0 4px 20px rgba(22,163,74,0.35)",
+                    }}
+                    onMouseOver={(e) => {
+                      e.currentTarget.style.transform = "translateY(-2px)";
+                      e.currentTarget.style.boxShadow =
+                        "0 8px 28px rgba(22,163,74,0.45)";
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.transform = "translateY(0)";
+                      e.currentTarget.style.boxShadow =
+                        "0 4px 20px rgba(22,163,74,0.35)";
+                    }}
+                  >
+                    {event.registrationFee > 0
+                      ? `💳 Pay & Register`
+                      : "✅ Register Now — Free"}
+                  </button>
+                ) : (
+                  <Link
+                    to={`/events/${event._id}/results`}
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      gap: 7,
+                      width: "100%",
+                      padding: "14px",
+                      borderRadius: 12,
+                      textDecoration: "none",
+                      background: "linear-gradient(135deg, #d97706, #fbbf24)",
+                      color: "#fff",
+                      fontSize: "0.95rem",
+                      fontWeight: 800,
+                      transition: "all 0.25s",
+                      boxShadow: "0 4px 20px rgba(217,119,6,0.3)",
+                    }}
+                    onMouseOver={(e) => {
+                      e.currentTarget.style.transform = "translateY(-2px)";
+                      e.currentTarget.style.boxShadow =
+                        "0 8px 28px rgba(217,119,6,0.4)";
+                    }}
+                    onMouseOut={(e) => {
+                      e.currentTarget.style.transform = "translateY(0)";
+                      e.currentTarget.style.boxShadow =
+                        "0 4px 20px rgba(217,119,6,0.3)";
+                    }}
+                  >
+                    🏆 View Event Results
+                  </Link>
+                )}
 
                 <p
                   style={{
@@ -1055,41 +1101,15 @@ export default function EventDetail() {
                     fontSize: "0.72rem",
                     color: T.muted,
                     marginTop: 12,
+                    marginBottom: 0,
                   }}
                 >
-                  {user
+                  {event.status === "completed" 
+                    ? "Results have been declared"
+                    : user
                     ? `Registering as ${user.name}`
                     : "Login required to register"}
                 </p>
-
-                {/* View Results button */}
-                <Link
-                  to={`/events/${event._id}/results`}
-                  style={{
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 7,
-                    marginTop: 10,
-                    padding: "11px",
-                    borderRadius: 12,
-                    textDecoration: "none",
-                    backgroundColor: "#fffbeb",
-                    border: "1.5px solid #fde68a",
-                    color: "#d97706",
-                    fontSize: "0.875rem",
-                    fontWeight: 700,
-                    transition: "all 0.2s",
-                  }}
-                  onMouseOver={(e) => {
-                    e.currentTarget.style.backgroundColor = "#fef3c7";
-                  }}
-                  onMouseOut={(e) => {
-                    e.currentTarget.style.backgroundColor = "#fffbeb";
-                  }}
-                >
-                  🏆 View Results
-                </Link>
               </div>
             </div>
 

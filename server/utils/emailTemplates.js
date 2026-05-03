@@ -79,6 +79,23 @@ const newEventNotificationEmail = (userName, event) =>
     </div>
     <p>Log in to CampusConnect to register before seats fill up!</p>
   `);
+ 
+const eventApprovedEmail = (organizerName, event) =>
+  baseTemplate(`
+    <h2>Event Approved! ✅</h2>
+    <p>Hi <strong>${organizerName}</strong>,</p>
+    <p>Your event <strong>${event.title}</strong> has been approved by the CampusConnect admin.</p>
+    <p>You can now go to your dashboard and <strong>Publish</strong> the event to make it visible to students.</p>
+  `);
+ 
+const eventRejectedEmail = (organizerName, event, reason) =>
+  baseTemplate(`
+    <h2>Event Review Update</h2>
+    <p>Hi <strong>${organizerName}</strong>,</p>
+    <p>Your event application for <strong>${event.title}</strong> was reviewed and not approved at this time.</p>
+    <div class="info-box"><p><strong>Reason:</strong> ${reason || "Does not meet platform guidelines."}</p></div>
+    <p>You can edit the event details based on the feedback and resubmit for approval.</p>
+  `);
 
 // ── Registration ─────────────────────────────────────────────────────────────
 
@@ -148,4 +165,6 @@ module.exports = {
   paymentReceiptEmail,
   registrationCancelledEmail,
   resultDeclaredEmail,
+  eventApprovedEmail,
+  eventRejectedEmail,
 };

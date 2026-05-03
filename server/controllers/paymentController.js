@@ -33,8 +33,8 @@ const createOrder = async (req, res) => {
     const amountInPaise = event.registrationFee * 100; // Razorpay expects paise
     const receiptId = `CC-RCP-${Date.now()}-${req.user._id.toString().slice(-4)}`;
 
-    // Create Razorpay order
-    const razorpayOrder = await razorpay.orders.create({
+    const rzp = getRazorpay();
+    const razorpayOrder = await rzp.orders.create({
       amount: amountInPaise,
       currency: "INR",
       receipt: receiptId,
@@ -68,6 +68,7 @@ const createOrder = async (req, res) => {
       message: "Razorpay order created.",
       order: {
         id: razorpayOrder.id,
+        orderId: razorpayOrder.id, // For frontend compatibility
         amount: razorpayOrder.amount,
         currency: razorpayOrder.currency,
         receipt: razorpayOrder.receipt,
@@ -106,8 +107,8 @@ const verifyPayment = async (req, res) => {
       return res.status(400).json({ success: false, message: "Payment verification failed. Invalid signature." });
     }
 
-    // Fetch payment details from Razorpay
-    const rzpPayment = await razorpay.payments.fetch(razorpay_payment_id);
+    const rzp = getRazorpay();
+    const rzpPayment = await rzp.payments.fetch(razorpay_payment_id);
 
     // Update our Payment record
     const payment = await Payment.findOneAndUpdate(
@@ -131,6 +132,12 @@ const verifyPayment = async (req, res) => {
       { paymentStatus: "completed", status: "confirmed" },
       { new: true }
     );
+
+    // Increment participant count in the event
+    const incrementBy = registration.registrationType === "team" ? registration.teamMembers.length : 1;
+    await Event.findByIdAndUpdate(payment.event._id, {
+      $inc: { currentParticipants: incrementBy },
+    });
 
     // Send confirmation email
     sendEmail({
@@ -221,7 +228,8 @@ const refundPayment = async (req, res) => {
     }
 
     // Initiate refund via Razorpay
-    const refund = await razorpay.payments.refund(payment.razorpayPaymentId, {
+    const rzp = getRazorpay();
+    const refund = await rzp.payments.refund(payment.razorpayPaymentId, {
       amount: payment.amount, // full refund in paise
       notes: { reason: reason || "Cancelled by admin/organizer" },
     });

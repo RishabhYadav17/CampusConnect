@@ -20,6 +20,8 @@ const createEvent = async (req, res) => {
     const parsedPrizes      = typeof prizes       === "string" ? JSON.parse(prizes)       : prizes;
     const parsedTags        = typeof tags         === "string" ? JSON.parse(tags)         : tags;
 
+    const isFreeBool = isFree === true || isFree === "true";
+
     const event = await Event.create({
       title,
       description,
@@ -31,8 +33,8 @@ const createEvent = async (req, res) => {
       startDate,
       endDate,
       registrationDeadline,
-      registrationFee: isFree ? 0 : registrationFee,
-      isFree: isFree === true || isFree === "true",
+      registrationFee: isFreeBool ? 0 : registrationFee,
+      isFree: isFreeBool,
       prizes: parsedPrizes || [],
       maxParticipants,
       rules,
@@ -62,7 +64,7 @@ const getAllEvents = async (req, res) => {
       page = 1, limit = 10, sortBy = "startDate",
     } = req.query;
 
-    const filter = { status: "published", approvalStatus: "approved" };
+    const filter = { status: { $in: ["published", "completed"] }, approvalStatus: "approved" };
 
     if (category)   filter.category   = category;
     if (city)       filter["venue.city"] = new RegExp(city, "i");
@@ -222,8 +224,8 @@ const publishEvent = async (req, res) => {
         html: newEventNotificationEmail(u.name, event),
       }));
 
-      await sendBulkEmails(emails);
-      console.log("📧 Emails sent successfully");
+      sendBulkEmails(emails); // fire and forget to avoid request timeout
+      console.log("📧 Email broadcast started");
     }
 
     res.status(200).json({
@@ -248,6 +250,10 @@ const getMyEvents = async (req, res) => {
     const total = await Event.countDocuments(filter);
 
     const events = await Event.find(filter)
+      .populate({
+        path: "registrations",
+        populate: { path: "registeredBy", select: "name email avatar" },
+      })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit));

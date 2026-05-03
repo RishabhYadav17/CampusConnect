@@ -31,23 +31,22 @@ const registerForEvent = async (req, res) => {
       });
     }
 
-    // Check if already registered
-   const mongoose = require("mongoose");
-
-const existing = await Registration.findOne({
-  event: eventId,
-  registeredBy: req.user._id,
-  status: { $in: ["pending", "confirmed"] }
-});
-if (existing) {
-  return res.status(409).json({
-    success: false,
-    message: "You have already registered for this event.",
-  });
-}
     // Parse objects if sent as strings
     const parsedParticipantInfo = typeof participantInfo === "string" ? JSON.parse(participantInfo) : participantInfo;
     const parsedTeamMembers     = typeof teamMembers     === "string" ? JSON.parse(teamMembers)     : teamMembers;
+
+    // Check if already registered
+    let registration = await Registration.findOne({
+      event: eventId,
+      registeredBy: req.user._id,
+    });
+
+    if (registration && registration.status === "confirmed") {
+      return res.status(409).json({
+        success: false,
+        message: "You have already registered and your spot is confirmed.",
+      });
+    }
 
     if (registrationType === "team") {
       if (!["team", "both"].includes(event.eventType)) {
@@ -98,41 +97,56 @@ if (existing) {
       });
     }
 
-    // Create registration
-    const registration = await Registration.create({
+    // Step: Create or Update registration
+    const registrationData = {
       event: eventId,
       registeredBy: req.user._id,
       registrationType,
       participantInfo: parsedParticipantInfo || {},
       teamName: registrationType === "team" ? teamName : null,
       teamMembers: registrationType === "team" ? parsedTeamMembers : [],
-      paymentStatus: event.isFree ? "completed" : "pending",
-      status: "confirmed", // As per user request, directly confirm without organizer approval
-    });
+      paymentStatus: event.registrationFee > 0 ? "pending" : "completed",
+      status: event.registrationFee > 0 ? "pending" : "confirmed",
+    };
 
-    // Increment participant count
-    await Event.findByIdAndUpdate(eventId, {
-      $inc: { currentParticipants: incrementBy },
-    });
-    // Send confirmation email unconditionally
-    const populated = await Registration.findById(registration._id).populate("event");
-    sendEmail({
-      to: req.user.email,
-      subject: `Registration Confirmed — ${event.title}`,
-      html: require("../utils/emailTemplates").registrationConfirmationEmail(
-        req.user.name,
-        event,
-        registration.ticketId,
-        registrationType,
-        teamName
-      ),
-    });
+    if (registration) {
+      // Update existing pending registration
+      Object.assign(registration, registrationData);
+      await registration.save();
+    } else {
+      // Create new registration
+      registration = await Registration.create(registrationData);
+    }
+
+    // Increment participant count ONLY if it's confirmed (free event)
+    if (registration.status === "confirmed") {
+      await Event.findByIdAndUpdate(eventId, {
+        $inc: { currentParticipants: incrementBy },
+      });
+
+      // Send confirmation email ONLY for confirmed registrations (free events)
+      const populated = await Registration.findById(registration._id).populate("event");
+      sendEmail({
+        to: req.user.email,
+        subject: `Registration Confirmed — ${event.title}`,
+        html: require("../utils/emailTemplates").registrationConfirmationEmail(
+          req.user.name,
+          event,
+          registration.ticketId,
+          registrationType,
+          teamName
+        ),
+      });
+    }
 
     await registration.populate("event", "title category venue startDate isFree registrationFee");
 
+    const isConfirmed = registration.status === "confirmed";
     res.status(201).json({
       success: true,
-      message: "Registration confirmed! Check your email for your ticket.",
+      message: isConfirmed 
+        ? "Registration confirmed! Check your email for your ticket." 
+        : "Registration recorded! Please complete the payment to confirm your spot.",
       registration,
     });
   } catch (error) {

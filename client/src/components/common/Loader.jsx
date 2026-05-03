@@ -1,28 +1,70 @@
 import React from "react";
 
 export default function Loader({ fullScreen = false }) {
+  const loaderCore = (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 16 }}>
+      <div style={{
+        display: "flex",
+        gap: 8,
+        alignItems: "center"
+      }}>
+        {[0, 1, 2].map(i => (
+          <div
+            key={i}
+            style={{
+              width: 12,
+              height: 12,
+              backgroundColor: "#16a34a",
+              borderRadius: "50%",
+              animation: `bounce 1.4s infinite ease-in-out both`,
+              animationDelay: `${i * 0.16}s`,
+              boxShadow: "0 0 10px rgba(22,163,74,0.4)"
+            }}
+          />
+        ))}
+      </div>
+      <style>{`
+        @keyframes bounce {
+          0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+          40% { transform: scale(1); opacity: 1; }
+        }
+      `}</style>
+      <span style={{ 
+        fontFamily: "'Sora', sans-serif", 
+        fontSize: "0.85rem", 
+        fontWeight: 600, 
+        color: "#64748b",
+        letterSpacing: "0.05em",
+        textTransform: "uppercase"
+      }}>
+        Loading
+      </span>
+    </div>
+  );
+
   if (fullScreen) {
     return (
       <div
-        className="fixed inset-0 flex items-center justify-center"
-        style={{ backgroundColor: "#0a0a0f" }}
+        style={{
+          position: "fixed",
+          inset: 0,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          backgroundColor: "rgba(248, 250, 252, 0.8)",
+          backdropFilter: "blur(8px)",
+          WebkitBackdropFilter: "blur(8px)",
+          zIndex: 9999
+        }}
       >
-        <div className="flex flex-col items-center gap-4">
-          <div
-            className="w-10 h-10 rounded-full border-2 animate-spin"
-            style={{ borderColor: "#e8a820", borderTopColor: "transparent" }}
-          />
-          <span className="section-label">Loading…</span>
-        </div>
+        {loaderCore}
       </div>
     );
   }
+  
   return (
-    <div className="flex items-center justify-center py-16">
-      <div
-        className="w-8 h-8 rounded-full border-2 animate-spin"
-        style={{ borderColor: "#e8a820", borderTopColor: "transparent" }}
-      />
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", padding: "64px 0" }}>
+      {loaderCore}
     </div>
   );
 }

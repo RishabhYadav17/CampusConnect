@@ -321,30 +321,17 @@ export default function EditEvent() {
   const [success, setSuccess] = useState(false);
 
   /* Editable fields only */
-  const [form, setForm] = useState({ title: "", maxParticipants: "", fee: "" });
+  const [form, setForm] = useState({ title: "", maxParticipants: "", registrationFee: "" });
 
   useEffect(() => {
-    /* MOCK (delete when backend ready) */
-    const found = MOCK_EVENTS.find((e) => e._id === id);
-    if (found) {
-      setEvent(found);
-      setForm({
-        title: found.title,
-        maxParticipants: found.teamSettings?.max || "",
-        fee: found.fee || 0,
-      });
-      setLoading(false);
-      return;
-    }
-    /* Real API */
     getEventById(id)
       .then((res) => {
         const e = res.data?.event || res.data;
         setEvent(e);
         setForm({
           title: e.title || "",
-          maxParticipants: e.teamSettings?.max || e.maxParticipants || "",
-          fee: e.fee || 0,
+          maxParticipants: e.teamSettings?.maxMembers || e.maxParticipants || "",
+          registrationFee: e.registrationFee || 0,
         });
       })
       .catch(() => setError("Event not found."))
@@ -357,14 +344,22 @@ export default function EditEvent() {
     setSaving(true);
     setError("");
     try {
-      await updateEvent(id, {
+      const updateData = {
         title: form.title,
-        teamSettings: {
+        registrationFee: Number(form.registrationFee),
+        isFree: Number(form.registrationFee) === 0,
+      };
+
+      if (event?.eventType === "team") {
+        updateData.teamSettings = {
           ...event?.teamSettings,
-          max: Number(form.maxParticipants),
-        },
-        fee: Number(form.fee),
-      });
+          maxMembers: Number(form.maxParticipants),
+        };
+      } else {
+        updateData.maxParticipants = Number(form.maxParticipants);
+      }
+
+      await updateEvent(id, updateData);
       setSuccess(true);
       setTimeout(() => navigate("/organizer/dashboard"), 1800);
     } catch (err) {
@@ -793,9 +788,9 @@ export default function EditEvent() {
                       type="number"
                       min="0"
                       placeholder="0"
-                      value={form.fee}
+                      value={form.registrationFee}
                       onChange={(e) =>
-                        setForm((p) => ({ ...p, fee: e.target.value }))
+                        setForm((p) => ({ ...p, registrationFee: e.target.value }))
                       }
                       style={{
                         width: "100%",
@@ -837,24 +832,24 @@ export default function EditEvent() {
                         padding: "5px 14px",
                         borderRadius: 20,
                         backgroundColor:
-                          Number(form.fee) > 0 ? T.greenBg : "#f8fafc",
-                        border: `1px solid ${Number(form.fee) > 0 ? T.greenB : T.border}`,
+                          Number(form.registrationFee) > 0 ? T.greenBg : "#f8fafc",
+                        border: `1px solid ${Number(form.registrationFee) > 0 ? T.greenB : T.border}`,
                         display: "flex",
                         alignItems: "center",
                         gap: 6,
                       }}
                     >
-                      <span>{Number(form.fee) > 0 ? "💳" : "🎉"}</span>
+                      <span>{Number(form.registrationFee) > 0 ? "💳" : "🎉"}</span>
                       <span
                         style={{
                           fontSize: "0.82rem",
                           fontWeight: 700,
-                          color: Number(form.fee) > 0 ? T.green : T.muted,
+                          color: Number(form.registrationFee) > 0 ? T.green : T.muted,
                           fontFamily: "'Sora',sans-serif",
                         }}
                       >
-                        {Number(form.fee) > 0
-                          ? `₹${Number(form.fee).toLocaleString("en-IN")} per ${event?.eventType === "team" ? "team" : "participant"}`
+                        {Number(form.registrationFee) > 0
+                          ? `₹${Number(form.registrationFee).toLocaleString("en-IN")} per ${event?.eventType === "team" ? "team" : "participant"}`
                           : "Free Event"}
                       </span>
                     </div>
@@ -1111,8 +1106,8 @@ export default function EditEvent() {
                   icon: "💰",
                   label: "Current Fee",
                   value:
-                    Number(event?.fee) > 0
-                      ? formatCurrency(event?.fee)
+                    Number(event?.registrationFee) > 0
+                      ? formatCurrency(event?.registrationFee)
                       : "Free",
                 },
               ]}

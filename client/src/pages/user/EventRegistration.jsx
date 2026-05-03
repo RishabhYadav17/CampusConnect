@@ -394,6 +394,8 @@ export default function EventRegistration() {
   const [error, setError] = useState("");
   const [paying, setPaying] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [showPaymentDashboard, setShowPaymentDashboard] = useState(false);
+  const [razorpayOptions, setRazorpayOptions] = useState(null);
 
   // Solo form
   const [solo, setSolo] = useState({
@@ -415,11 +417,24 @@ export default function EventRegistration() {
       navigate("/login");
       return;
     }
+
+    // Dynamically load Razorpay script
+    const script = document.createElement("script");
+    script.src = "https://checkout.razorpay.com/v1/checkout.js";
+    script.async = true;
+    document.body.appendChild(script);
+
     getEventById(id)
       .then((res) => setEvent(res.data?.event || res.data))
       .catch(() => setError("Event not found."))
       .finally(() => setLoading(false));
-  }, [id, user]);
+
+    return () => {
+      if (document.body.contains(script)) {
+        document.body.removeChild(script);
+      }
+    };
+  }, [id, user, navigate]);
 
   const updateMember = (i, key, val) => {
     setMembers((prev) =>
@@ -486,11 +501,18 @@ export default function EventRegistration() {
           : { teamName, teamMembers: members }),
       };
 
-      if (event?.fee > 0) {
-        const orderRes = await createOrder({ eventId: id, amount: event.fee });
-        const { orderId, amount, currency } = orderRes.data;
+      if (event?.registrationFee > 0) {
+        // Step 1: Create registration first (status: confirmed, paymentStatus: pending)
+        const regRes = await registerForEvent({ ...payload });
+        const regId = regRes.data.registration._id;
+
+        // Step 2: Create Razorpay order using registration ID
+        const orderRes = await createOrder({ registrationId: regId });
+        const { order, keyId, prefill } = orderRes.data;
+        const { orderId, amount, currency } = order;
+
         const options = {
-          key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+          key: keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
           amount,
           currency,
           name: "CampusConnect",
@@ -498,18 +520,20 @@ export default function EventRegistration() {
           order_id: orderId,
           handler: async (response) => {
             try {
-              await verifyPayment({ ...response, ...payload });
+              // Step 3: Verify payment (backend will link to registration)
+              await verifyPayment({ ...response });
+              setShowPaymentDashboard(false);
               setSuccess(true);
               setStep(3);
             } catch {
               setError("Payment verification failed. Contact support.");
             }
           },
-          prefill: { name: user?.name, email: user?.email },
+          prefill: prefill || { name: user?.name, email: user?.email },
           theme: { color: "#16a34a" },
         };
-        const rzp = new window.Razorpay(options);
-        rzp.open();
+        setRazorpayOptions(options);
+        setShowPaymentDashboard(true);
       } else {
         await registerForEvent({ ...payload });
         setSuccess(true);
@@ -521,6 +545,243 @@ export default function EventRegistration() {
       setPaying(false);
     }
   };
+
+  const startPayment = (method) => {
+    if (!window.Razorpay) {
+      setError("Payment gateway is still loading. Please try again in a moment.");
+      return;
+    }
+    if (!razorpayOptions) return;
+    const rzp = new window.Razorpay(razorpayOptions);
+    rzp.open();
+  };
+
+
+  const PaymentDashboard = () => {
+    if (!showPaymentDashboard) return null;
+
+    return (
+      <div
+        style={{
+          position: "fixed",
+          top: 0,
+          left: 0,
+          right: 0,
+          bottom: 0,
+          backgroundColor: "rgba(15, 23, 42, 0.7)",
+          backdropFilter: "blur(8px)",
+          zIndex: 100,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          padding: 20,
+          animation: "fadeUp 0.3s ease",
+        }}
+      >
+        <div
+          style={{
+            maxWidth: 500,
+            width: "100%",
+            backgroundColor: "#fff",
+            borderRadius: 24,
+            overflow: "hidden",
+            boxShadow: "0 20px 50px rgba(0,0,0,0.3)",
+          }}
+        >
+          {/* Header */}
+          <div
+            style={{
+              padding: "24px 30px",
+              background: "linear-gradient(135deg, #10b981, #059669)",
+              color: "#fff",
+              position: "relative",
+            }}
+          >
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "1.25rem",
+                fontWeight: 900,
+                fontFamily: "'Sora', sans-serif",
+                letterSpacing: "-0.02em",
+              }}
+            >
+              Secure Checkout
+            </h2>
+            <p style={{ margin: "4px 0 0", fontSize: "0.85rem", opacity: 0.9 }}>
+              Order ID: {razorpayOptions?.order_id}
+            </p>
+            <button
+              onClick={() => setShowPaymentDashboard(false)}
+              style={{
+                position: "absolute",
+                top: 24,
+                right: 24,
+                background: "rgba(255,255,255,0.2)",
+                border: "none",
+                color: "#fff",
+                width: 32,
+                height: 32,
+                borderRadius: "50%",
+                cursor: "pointer",
+                fontSize: "1.2rem",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+              }}
+            >
+              ✕
+            </button>
+          </div>
+
+          <div style={{ padding: 30 }}>
+            {/* Price Summary */}
+            <div
+              style={{
+                backgroundColor: "#f8fafc",
+                borderRadius: 16,
+                padding: "16px 20px",
+                marginBottom: 24,
+                border: "1.5px solid #e2e8f0",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+              }}
+            >
+              <div>
+                <p
+                  style={{
+                    fontSize: "0.7rem",
+                    fontWeight: 700,
+                    color: "#64748b",
+                    textTransform: "uppercase",
+                    letterSpacing: "0.05em",
+                    margin: "0 0 2px",
+                  }}
+                >
+                  Amount to Pay
+                </p>
+                <p
+                  style={{
+                    fontSize: "1.5rem",
+                    fontWeight: 900,
+                    color: "#0f172a",
+                    margin: 0,
+                    fontFamily: "'Sora', sans-serif",
+                  }}
+                >
+                  {formatCurrency(razorpayOptions?.amount / 100)}
+                </p>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <span
+                  style={{
+                    padding: "4px 10px",
+                    borderRadius: 20,
+                    backgroundColor: "#dcfce7",
+                    color: "#16a34a",
+                    fontSize: "0.65rem",
+                    fontWeight: 800,
+                  }}
+                >
+                  SECURE SSL
+                </span>
+              </div>
+            </div>
+
+            <p
+              style={{
+                fontSize: "0.85rem",
+                fontWeight: 700,
+                color: "#475569",
+                marginBottom: 12,
+              }}
+            >
+              Select Payment Method
+            </p>
+
+            {/* Methods */}
+            <div style={{ display: "grid", gap: 12 }}>
+              {[
+                { id: "upi", icon: "📱", label: "UPI / QR Code", desc: "Google Pay, PhonePe, Paytm" },
+                { id: "card", icon: "💳", label: "Cards", desc: "Visa, Mastercard, RuPay" },
+                { id: "netbanking", icon: "🏦", label: "Netbanking", desc: "All major Indian banks" }
+              ].map((m) => (
+                <button
+                  key={m.id}
+                  onClick={() => startPayment(m.id)}
+                  style={{
+                    width: "100%",
+                    display: "flex",
+                    alignItems: "center",
+                    gap: 16,
+                    padding: "16px",
+                    borderRadius: 16,
+                    border: "1.5px solid #e2e8f0",
+                    backgroundColor: "#fff",
+                    cursor: "pointer",
+                    textAlign: "left",
+                    transition: "all 0.2s",
+                  }}
+                  onMouseOver={(e) => {
+                    e.currentTarget.style.borderColor = "#10b981";
+                    e.currentTarget.style.backgroundColor = "#f0fdf4";
+                    e.currentTarget.style.transform = "translateY(-2px)";
+                  }}
+                  onMouseOut={(e) => {
+                    e.currentTarget.style.borderColor = "#e2e8f0";
+                    e.currentTarget.style.backgroundColor = "#fff";
+                    e.currentTarget.style.transform = "translateY(0)";
+                  }}
+                >
+                  <div
+                    style={{
+                      width: 44,
+                      height: 44,
+                      borderRadius: 12,
+                      backgroundColor: "#f1f5f9",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "center",
+                      fontSize: "1.25rem",
+                    }}
+                  >
+                    {m.icon}
+                  </div>
+                  <div style={{ flex: 1 }}>
+                    <p style={{ margin: 0, fontWeight: 700, color: "#0f172a", fontSize: "0.95rem" }}>
+                      {m.label}
+                    </p>
+                    <p style={{ margin: "2px 0 0", fontSize: "0.75rem", color: "#64748b" }}>
+                      {m.desc}
+                    </p>
+                  </div>
+                  <span style={{ fontSize: "1.2rem", color: "#cbd5e1" }}>→</span>
+                </button>
+              ))}
+            </div>
+
+            <div
+              style={{
+                marginTop: 24,
+                textAlign: "center",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 8,
+              }}
+            >
+              <span style={{ fontSize: "0.7rem", color: "#94a3b8", fontWeight: 600 }}>
+                Powered by
+              </span>
+              <span style={{ fontWeight: 800, color: '#2563eb', fontSize: '0.9rem', fontStyle: 'italic' }}>Razorpay</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
 
   if (loading)
     return (
@@ -570,6 +831,7 @@ export default function EventRegistration() {
         paddingBottom: 60,
       }}
     >
+      <PaymentDashboard />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800;900&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
         @keyframes spin   { to{transform:rotate(360deg)} }
@@ -794,19 +1056,19 @@ export default function EventRegistration() {
                 style={{
                   padding: "6px 14px",
                   borderRadius: 20,
-                  backgroundColor: event.fee > 0 ? T.ink : T.greenBg,
-                  border: `1px solid ${event.fee > 0 ? T.ink : T.greenB}`,
+                  backgroundColor: event.registrationFee > 0 ? T.ink : T.greenBg,
+                  border: `1px solid ${event.registrationFee > 0 ? T.ink : T.greenB}`,
                 }}
               >
                 <span
                   style={{
                     fontSize: "0.82rem",
                     fontWeight: 800,
-                    color: event.fee > 0 ? "#fff" : T.green,
+                    color: event.registrationFee > 0 ? "#fff" : T.green,
                     fontFamily: "'Sora',sans-serif",
                   }}
                 >
-                  {event.fee > 0 ? formatCurrency(event.fee) : "🎉 Free"}
+                  {event.registrationFee > 0 ? formatCurrency(event.registrationFee) : "🎉 Free"}
                 </span>
               </div>
               {event.startDate && (
@@ -1713,8 +1975,8 @@ export default function EventRegistration() {
                         icon: "💰",
                         label: "Entry Fee",
                         value:
-                          event.fee > 0
-                            ? formatCurrency(event.fee)
+                          event.registrationFee > 0
+                            ? formatCurrency(event.registrationFee)
                             : "🎉 Free Event",
                       },
                       {
@@ -1921,7 +2183,7 @@ export default function EventRegistration() {
                   >
                     By registering, you confirm that all details are accurate
                     and agree to the event rules.
-                    {event.fee > 0 &&
+                    {event.registrationFee > 0 &&
                       " Payment will be processed securely via Razorpay."}
                   </p>
                 </div>
@@ -2027,8 +2289,8 @@ export default function EventRegistration() {
                         />
                         Processing…
                       </>
-                    ) : event.fee > 0 ? (
-                      `💳 Pay ${formatCurrency(event.fee)} & Register`
+                    ) : event.registrationFee > 0 ? (
+                      `💳 Pay ${formatCurrency(event.registrationFee)} & Register`
                     ) : (
                       "✅ Confirm Registration"
                     )}

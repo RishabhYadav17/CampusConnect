@@ -1,7 +1,8 @@
-# create root .gitignore
-echo "node_modules/
+**/node_modules/
 .env
 *.log
 .DS_Store
 dist/
-.vscode/" > .gitignore
+.vscode/
+.gemini/
+antigravity/
