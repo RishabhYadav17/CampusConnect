@@ -250,6 +250,10 @@ const getMyEvents = async (req, res) => {
     const total = await Event.countDocuments(filter);
 
     const events = await Event.find(filter)
+      .populate({
+        path: "registrations",
+        populate: { path: "registeredBy", select: "name email avatar" },
+      })
       .sort({ createdAt: -1 })
       .skip(skip)
       .limit(parseInt(limit));

@@ -442,7 +442,68 @@ function EventPanel({ event, onClose, onDeclareResults }) {
             </button>
           </div>
         )}
-
+ 
+        {/* 🔥 ADMIN FEEDBACK IF REJECTED */}
+        {event.approvalStatus === "rejected" && (
+          <div
+            style={{
+              margin: "16px 20px 0",
+              padding: "16px",
+              borderRadius: 16,
+              backgroundColor: T.redBg,
+              border: `1.5px solid ${T.redB}`,
+              animation: "fadeUp 0.3s ease",
+            }}
+          >
+            <div style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <span style={{ fontSize: "1.2rem" }}>⚠️</span>
+              <div>
+                <p
+                  style={{
+                    margin: "0 0 4px",
+                    fontSize: "0.82rem",
+                    fontWeight: 800,
+                    color: "#dc2626",
+                    fontFamily: "'Sora', sans-serif",
+                  }}
+                >
+                  Event Rejected by Admin
+                </p>
+                <p
+                  style={{
+                    margin: 0,
+                    fontSize: "0.8rem",
+                    color: "#991b1b",
+                    lineHeight: 1.5,
+                  }}
+                >
+                  {event.adminNote || "Please review platform guidelines."}
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => {
+                navigate(`/organizer/edit-event/${event._id}`);
+                onClose();
+              }}
+              style={{
+                marginTop: 12,
+                width: "100%",
+                padding: "8px",
+                borderRadius: 8,
+                border: "none",
+                backgroundColor: "#dc2626",
+                color: "#fff",
+                fontSize: "0.75rem",
+                fontWeight: 700,
+                cursor: "pointer",
+              }}
+            >
+              Edit & Resubmit →
+            </button>
+          </div>
+        )}
+ 
         {/* Mini stats */}
         <div
           style={{
@@ -660,27 +721,27 @@ function EventPanel({ event, onClose, onDeclareResults }) {
                   >
                     {i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}
                   </div>
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <p
-                      style={{
-                        margin: "0 0 2px",
-                        fontSize: "0.85rem",
-                        fontWeight: 700,
-                        color: T.ink,
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      }}
-                    >
-                      {isTeam ? reg.teamName : reg.name}
-                    </p>
-                    <p
-                      style={{ margin: 0, fontSize: "0.72rem", color: T.muted }}
-                    >
-                      {reg.college}
-                      {isTeam && reg.members ? ` · ${reg.members} members` : ""}
-                    </p>
-                  </div>
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <p
+                        style={{
+                          margin: "0 0 2px",
+                          fontSize: "0.85rem",
+                          fontWeight: 700,
+                          color: T.ink,
+                          overflow: "hidden",
+                          textOverflow: "ellipsis",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        {isTeam ? reg.teamName : (reg.registeredBy?.name || "Solo Participant")}
+                      </p>
+                      <p
+                        style={{ margin: 0, fontSize: "0.72rem", color: T.muted }}
+                      >
+                        {reg.participantInfo?.college || (isTeam && reg.teamMembers?.[0]?.college) || "N/A"}
+                        {isTeam && reg.teamMembers?.length ? ` · ${reg.teamMembers.length} members` : ""}
+                      </p>
+                    </div>
                   <Badge color={reg.status === "confirmed" ? "green" : "amber"}>
                     {reg.status}
                   </Badge>

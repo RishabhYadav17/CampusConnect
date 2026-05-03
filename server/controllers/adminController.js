@@ -3,7 +3,7 @@ const Event = require("../models/Event");
 const Registration = require("../models/Registration");
 const Payment = require("../models/Payment");
 const { sendEmail } = require("../utils/sendEmail");
-const { organizerApprovedEmail, organizerRejectedEmail } = require("../utils/emailTemplates");
+const { organizerApprovedEmail, organizerRejectedEmail, eventApprovedEmail, eventRejectedEmail } = require("../utils/emailTemplates");
 
 // ── Dashboard Stats ───────────────────────────────────────────────────────────
 // GET /api/admin/stats
@@ -206,7 +206,15 @@ const approveEvent = async (req, res) => {
     event.approvalStatus = "approved";
     event.adminNote = null;
     await event.save();
-
+ 
+    // Notify organizer (populated in find)
+    const populatedEvent = await Event.findById(event._id).populate("organizer");
+    sendEmail({
+      to: populatedEvent.organizer.email,
+      subject: `Event Approved: ${event.title} ✅`,
+      html: eventApprovedEmail(populatedEvent.organizer.name, event),
+    });
+ 
     res.status(200).json({ success: true, message: "Event approved. Organizer can now publish it.", event });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -224,7 +232,15 @@ const rejectEvent = async (req, res) => {
     event.approvalStatus = "rejected";
     event.adminNote = reason || "Rejected by admin.";
     await event.save();
-
+ 
+    // Notify organizer
+    const populatedEvent = await Event.findById(event._id).populate("organizer");
+    sendEmail({
+      to: populatedEvent.organizer.email,
+      subject: `Event Review Update: ${event.title}`,
+      html: eventRejectedEmail(populatedEvent.organizer.name, event, event.adminNote),
+    });
+ 
     res.status(200).json({ success: true, message: "Event rejected.", event });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });

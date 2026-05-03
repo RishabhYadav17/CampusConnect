@@ -108,12 +108,16 @@ function Input({ icon, ...p }) {
 
 export default function Register() {
   const navigate = useNavigate();
+  const { login } = useAuth();
   const [form, setForm] = useState({
     name: "",
     email: "",
     phone: "",
     password: "",
     role: "user",
+    collegeName: "",
+    collegeCity: "",
+    collegeWebsite: "",
   });
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -128,6 +132,10 @@ export default function Register() {
     e.preventDefault();
     if (!form.role) {
       return setError("Please select a role (Student or Organizer)");
+    }
+    if (form.role === "organizer") {
+      if (!form.collegeName.trim()) return setError("College Name is required for organizers.");
+      if (!form.collegeCity.trim()) return setError("College City is required for organizers.");
     }
     if (form.password.length < 6)
       return setError("Password must be at least 6 characters.");
@@ -581,6 +589,59 @@ export default function Register() {
                   })}
                 </div>
               </Field>
+ 
+               {/* Organizer specific fields */}
+               {form.role === "organizer" && (
+                 <div
+                   style={{
+                     display: "flex",
+                     flexDirection: "column",
+                     gap: 18,
+                     padding: "20px",
+                     backgroundColor: "#f8fafc",
+                     borderRadius: 16,
+                     border: `1.5px dashed ${T.greenB}`,
+                     animation: "fadeUp 0.3s ease",
+                   }}
+                 >
+                   <p
+                     style={{
+                       margin: "0 0 4px",
+                       fontSize: "0.75rem",
+                       fontWeight: 800,
+                       color: T.green,
+                       textTransform: "uppercase",
+                       letterSpacing: "0.05em",
+                     }}
+                   >
+                     College Details
+                   </p>
+                   <Field label="College Name" required>
+                     <Input
+                       icon="🏫"
+                       placeholder="e.g. IIT Delhi"
+                       value={form.collegeName}
+                       onChange={(e) => set("collegeName", e.target.value)}
+                     />
+                   </Field>
+                   <Field label="College City" required>
+                     <Input
+                       icon="📍"
+                       placeholder="e.g. New Delhi"
+                       value={form.collegeCity}
+                       onChange={(e) => set("collegeCity", e.target.value)}
+                     />
+                   </Field>
+                   <Field label="College Website" hint="Optional">
+                     <Input
+                       icon="🌐"
+                       placeholder="https://www.college.edu"
+                       value={form.collegeWebsite}
+                       onChange={(e) => set("collegeWebsite", e.target.value)}
+                     />
+                   </Field>
+                 </div>
+               )}
 
               {/* Error */}
               {error && (
